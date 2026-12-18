@@ -24,7 +24,8 @@ output style. Only rules specific to this project go here.]
   window: one column, fits about 420px wide, works on a phone too.
 - **Look: themed on the game's own art.** [18 Dec 2026, my ask.] Sea-blue background, cream cards with a navy
   outline, orange "What to do" header, yellow for the pick, dark multiplier badges like the game's x100 button.
-  Headings in Fredoka, built into the file as base64 so it stays offline. The game's art itself isn't on the page.
+  Headings in Fredoka, body text in Nunito (I didn't want it looking like a default font). Both are built into
+  the file as base64 so it stays offline. The game's art itself isn't on the page.
 - **The odds go in a clearly marked table at the top of the script**, so I can edit them in Notepad if the next Raft
   Race changes them. Same for the default multiplier list. Work out everything else from the table. Never type
   6.47 or 5.61 into the code.
@@ -109,15 +110,20 @@ Default: Pretty sure.
 
 **Outputs**, updating as I type:
 
-1. **What you'll get.** Right under the inputs. Average distance, then one sentence: "With 1,852 rafts, you're 90%
+1. **What you'll get.** Right under the inputs. Average distance, then a box with fixed lines so it doesn't
+   reflow when settings change: "With 1,852 rafts, you're 90%
    sure to get between 11,579m and 12,373m if you play at x1." A button per multiplier changes which one the
    sentence and the sure-level table under it are for (starts at x1, remembered). Buttons with too few rafts are
    off. [Was "At x1", fixed to x1, below "What to do". Changed 18 Dec 2026, my ask.]
 2. **What to do.** See "Recommended action" below.
-3. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
+3. **Chasing a miracle.** [18 Dec 2026, my ask.] The lucky side: what I'd get at least at 60%, 70%, 80%, 90% and
+   99.9% luck ("miracle"), with the chance of each (4 in 10 down to 1 in 1,000). It uses the multiplier with the
+   biggest swing, cause that gives the best shot at every lucky amount, and says how to play it in steps. It ends
+   with the same luck the other way, so it's honest that it's a gamble. Levels live in `LUCK_LEVELS`.
+4. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
    the sure level I picked. Highlight the recommended row. If I have fewer rafts than a multiplier, show
    "not enough rafts" in that row.
-4. **Summary in words.** Plain sentences. No symbols like σ or z, no "standard deviation". Use "9 times out of 10",
+5. **Summary in words.** Plain sentences. No symbols like σ or z, no "standard deviation". Use "9 times out of 10",
    not "90% confidence". Example with 1,000 rafts, ±10%, Pretty sure:
    - "1,000 rafts take you about 6,467m on average, whatever multiplier you use. A higher multiplier only finishes
      faster and swings more."
