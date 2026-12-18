@@ -57,6 +57,10 @@ output style. Only rules specific to this project go here.]
 
 The chances add up to 100%. Check that in code and show a warning if an edit breaks it.
 
+**Play it safe**, a footer card at the very bottom. [18 Dec 2026, my ask.] Four short points (set a limit, a higher
+multiplier never raises the average, don't chase losses, take a break) and a link to Gambling Therapy
+(gamblingtherapy.org), which works in any country. No local phone line yet: ask me which country first.
+
 ## The maths
 
 **Per raft at x1**, counting the free spins one paid press chains into. With `p` = chance and `v` = metres:
@@ -126,13 +130,12 @@ Default: Pretty sure.
    multiplier buttons with the highest one I have rafts for picked (others tappable to compare, not remembered).
    Under one header, "There's a … chance you'll get:", rows 0.1%, 10%, 20% … 90%, 99.9%, each "Xm+" with
    "1 in N". No 0 or 100, cause free spins can chain forever. Chances live in `LUCK_LEVELS`, shared with the next card.
-4. **Being responsible? Understand the risk.** [18 Dec 2026, my ask.] Same card flipped: rows from 99.9% at the top
-   down to 0.1%, each a range from the floor (rafts × 1m) up to that amount, e.g. "10%: 1,852m to 5,495m". Both
-   cards highlight their first row. A row the maths puts at or under the floor shows just the floor with a "floor"
-   tag. Leads with a box: "Most of the time you'll get less than the average", the usual result, and "6 times in 10
-   you'd end up under the average" (or "close to the average either way" when it's under 55%). Amounts under the
-   average are red. Ends with "You can't get less than 1,852m: that's 1m from every spin."
-   [My ask: the impression has to be "most of the time you'll get way less than average".]
+4. **Being responsible? Understand the risk.** [18 Dec 2026, my ask.] Same buttons as the miracle card. Under
+   "There's a … chance you'll end up with less than:", rows from 99.9% at the top down to 0.1%, each "Xm". One extra
+   row, highlighted, shows where the average falls (at x500: "59%: 11,976m, the average"). If a row already has that
+   exact chance it gets the tag instead. Amounts under the average are red. Ends with "You can't get less than
+   1,852m: that's 1m from every spin." [Tried and dropped: a range per row ("1,852m to 5,495m"), and a lead box
+   ("Most of the time you'll get less than the average… 10,610m"). Not what I meant: the rows themselves had to say it.]
 5. **Chances on the wheel.** At the bottom, under the multipliers box, read-only, straight from the odds table.
 6. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
    the sure level I picked. Highlight the recommended row. If I have fewer rafts than a multiplier, show

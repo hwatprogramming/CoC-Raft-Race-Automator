@@ -291,17 +291,19 @@
   }
   .luck-list .amt { font-family: var(--round); font-weight: 600; font-size: 1.15rem; }
   .luck-list .amt .tag { font-family: "Nunito", sans-serif; }
-  .luck-list .amt .lo { font-family: "Nunito", sans-serif; font-weight: 600; font-size: 0.8125rem; color: var(--ink-2); }
   .risk .luck-list li.top .amt { font-size: 1.3rem; }
   .luck-list .amt.under { color: var(--l-deep); }
   .risk .luck-list li.top .amt:not(.under) { color: var(--navy); }
-  .risk-box {
-    margin: 2px 0 12px; padding: 10px 14px 12px; border-radius: 14px;
-    background: #fff; border: 2px solid var(--l-head);
-  }
-  .risk-box p + p { margin-top: 0; }
-  .risk-box .get-range { margin-top: 2px; color: var(--l-deep); }
-  .risk-small { font-size: 0.875rem; color: var(--ink-2); }
+
+  /* ---------- Helpline ---------- */
+  .help { font-size: 0.875rem; color: var(--ink-2); }
+  .help b { color: var(--navy); }
+  .help-list { margin: 0; padding-left: 1.1em; }
+  .help-list li + li { margin-top: 6px; }
+  .help-list li::marker { color: var(--orange); }
+  .help-line { margin-top: 12px !important; padding-top: 10px; border-top: 2px dashed var(--line); }
+  .help a { color: var(--blue); font-weight: 700; text-underline-offset: 2px; }
+  .help a:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 4px; }
 
   /* ---------- Chances on the wheel ---------- */
   .odds { margin-top: 18px; }
@@ -411,6 +413,19 @@
       <span class="hint">From the game's Rules screen. They're in the table at the top of this file if the next Raft Race changes them.</span>
     </div>
   </section>
+
+  <footer class="card help">
+    <h2>Play it safe</h2>
+    <ul class="help-list">
+      <li><b>Set a limit before you start.</b> If you buy rafts with real money, decide how much first and stop there.</li>
+      <li><b>A higher multiplier never raises your average.</b> It only makes the swings bigger, so it can't win back what a bad run cost.</li>
+      <li><b>Don't chase losses.</b> Each spin is random on its own. A bad run doesn't make the next spin more likely to be good.</li>
+      <li><b>Take a break if it stops being fun,</b> or if you're spending more time or money than you meant to.</li>
+    </ul>
+    <p class="help-line"><b>Need to talk to someone?</b> Free, confidential support, any time:
+      <a href="https://www.gamblingtherapy.org" target="_blank" rel="noopener">Gambling Therapy</a>
+      (gamblingtherapy.org), open to anyone, in any country.</p>
+  </footer>
 </main>
 
 <script>
@@ -808,22 +823,37 @@ function readMults(raw) {
       pick = pick || highest;
       var rs = resultSpread(STATS, n, pick.plan);
       var levels = o.side > 0 ? LUCK_LEVELS : LUCK_LEVELS.slice().reverse();
-      var items = levels.map(function (l, i) {
+      var entries = levels.map(function (l) {
         var p = o.side > 0 ? 1 - l.chance / 100 : l.chance / 100;
-        var raw = resultAt(rs, p, o.side * l.z), atFloor = raw <= floorM;
+        return { chance: l.chance, value: resultAt(rs, p, o.side * l.z), often: l.often };
+      });
+      if (o.avgRow) {
+        // Where the average falls: the chance of ending up under it. If a row has that
+        // exact chance, tag it; otherwise slot a row in.
+        var belowPct = Math.round(rs.below * 100);
+        var near = entries.filter(function (e) { return e.chance === belowPct; })[0];
+        if (near) {
+          near.avgTag = "about the average";
+        } else {
+          var at = 0;
+          while (at < entries.length && entries[at].chance > belowPct) at++;
+          entries.splice(at, 0, { chance: belowPct, value: avg, often: Math.round(rs.below * 10) + " in 10", avgTag: "the average" });
+        }
+      }
+      var items = entries.map(function (e, i) {
+        var atFloor = e.value <= floorM;
         anyFloor = anyFloor || atFloor;
-        var under = o.side < 0 && !atFloor && raw < avg;
-        return "<li" + (i === 0 ? ' class="top"' : "") + '><span class="chance">' + l.chance + "%</span>" +
-          '<span class="amt' + (under ? " under" : "") + '">' +
-          (o.range && !atFloor ? '<span class="lo">' + fmtM(floorM) + " to</span> " : "") +
-          fmtM(Math.max(raw, floorM)) + o.after +
+        var under = o.side < 0 && !atFloor && !e.avgTag && e.value < avg;
+        var top = o.avgRow ? !!e.avgTag : i === 0;
+        return "<li" + (top ? ' class="top"' : "") + '><span class="chance">' + e.chance + "%</span>" +
+          '<span class="amt' + (under ? " under" : "") + '">' + fmtM(Math.max(e.value, floorM)) + o.after +
+          (e.avgTag ? ' <span class="tag">' + e.avgTag + "</span>" : "") +
           (atFloor ? ' <span class="tag" title="That much bad luck takes you all the way down to the floor">floor</span>' : "") +
-          '</span><span class="often">' + l.often + "</span></li>";
+          '</span><span class="often">' + e.often + "</span></li>";
       }).join("");
       return "<h2>" + o.title + '</h2><div class="todo-body"><p class="luck-sub">' + o.sub + "</p>" +
         multButtons(o.name, o.label, rows, pick) +
         '<p class="get-plan">' + planLine(pick.plan, rs.exact) + "</p>" +
-        (o.lead ? o.lead(rs) : "") +
         '<p class="luck-head">' + o.head + '</p><ul class="luck-list">' + items + "</ul>" +
         o.foot(anyFloor) + "</div>";
     }
@@ -839,19 +869,7 @@ function readMults(raw) {
     riskEl.innerHTML = luckCard({
       side: -1, mult: riskMult, name: "riskMult", label: "Multiplier for the risk",
       title: "Being responsible?", sub: "Understand the risk.",
-      head: "There's a &hellip; chance you'll get:", after: "", range: true,
-      lead: function (rs) {
-        var tenths = Math.round(rs.below * 10);
-        var typical = resultAt(rs, 0.5, 0);
-        var most = rs.below >= 0.55;
-        return '<div class="risk-box">' +
-          '<p class="get-line">' + (most ? "Most of the time you'll get <b>less than the average</b>." :
-            "At this multiplier you'll land close to the average either way.") + "</p>" +
-          '<p class="get-range">' + fmtM(typical) + ' <span class="and">' + (most ? "is what you'd usually get" : "is the usual result") + "</span></p>" +
-          '<p class="risk-small">' + (most ? tenths + " times in 10 you'd end up under the " + fmtM(avg) + " average." :
-            "About half the time you'd end up under the " + fmtM(avg) + " average.") + "</p>" +
-          "</div>";
-      },
+      head: "There's a &hellip; chance you'll end up with less than:", after: "", avgRow: true,
       foot: function (anyFloor) {
         return '<p class="note">Amounts in red are under the ' + fmtM(avg) + " average. You can't get less than <b class=\"nw\">" +
           fmtM(floorM) + "</b>: that's " + STATS.minMetres + "m from every spin." +
