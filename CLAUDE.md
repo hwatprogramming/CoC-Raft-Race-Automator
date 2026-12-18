@@ -119,7 +119,7 @@ Default: Pretty sure.
 3. **Chasing a miracle?** [18 Dec 2026, my ask, reworked same day.] "Pick the highest multiplier you can", then
    multiplier buttons with the highest one I have rafts for picked (others tappable to compare, not remembered).
    Under one header, "There's a … chance you'll get:", rows 0.1% (99.9th percentile)+, 10% (90th)+, 20%+, 30%+,
-   40%+, 50%+, each with "1 in N". Ends with the floor: 1m every spin. No 100th percentile, cause free spins can
+   40%+, 50%+, then the unlucky side 60%, 70%, 80%, 90%, 99.9% (0.1th percentile)+, each with "1 in N". Ends with the floor: 1m every spin. No 100th percentile, cause free spins can
    chain forever. Levels live in `LUCK_LEVELS`.
 4. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
    the sure level I picked. Highlight the recommended row. If I have fewer rafts than a multiplier, show

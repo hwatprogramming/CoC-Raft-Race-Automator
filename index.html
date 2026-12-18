@@ -420,14 +420,20 @@ var SURE_LEVELS = [
 var DEFAULT_SURE = "pretty";
 // "Chasing a miracle": the least you'd get with this much luck.
 // pct 90 means a result better than 90 tries in 100, so a 10% chance of it or more.
-// No 100: free spins can chain forever, so there's no top. z here is one-sided.
+// No 100: free spins can chain forever, so there's no top. z here is one-sided,
+// and below 50 it goes negative (the unlucky side).
 var LUCK_LEVELS = [
   { pct: 99.9, z: 3.0902, often: "1 in 1,000" },
   { pct: 90,   z: 1.2816, often: "1 in 10" },
   { pct: 80,   z: 0.8416, often: "1 in 5" },
   { pct: 70,   z: 0.5244, often: "3 in 10" },
   { pct: 60,   z: 0.2533, often: "2 in 5" },
-  { pct: 50,   z: 0,      often: "1 in 2" }
+  { pct: 50,   z: 0,      often: "1 in 2" },
+  { pct: 40,   z: -0.2533, often: "3 in 5" },
+  { pct: 30,   z: -0.5244, often: "7 in 10" },
+  { pct: 20,   z: -0.8416, often: "4 in 5" },
+  { pct: 10,   z: -1.2816, often: "9 in 10" },
+  { pct: 0.1,  z: -3.0902, often: "999 in 1,000" }
 ];
 var ROUGH_UNDER = 30;           // plans with fewer presses than this get the "rough" note
 var STORE_KEY = "raftRaceCalc.v1";
