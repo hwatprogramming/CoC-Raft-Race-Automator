@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raft Race calculator</title>
+<style>
+  :root {
+    --bg: #f3f6f7;
+    --ink: #13252e;
+    --ink-2: #4b606b;
+    --line: #d6e0e4;
+    --field-line: #b4c4cb;
+    --field-line-hover: #849ba5;
+    --accent: #0a6676;
+    --accent-ink: #064c58;
+    --accent-soft: #e1f0f2;
+    --accent-line: #a6ced5;
+    --on-accent-2: #2e5560;
+    --bad: #b3261e;
+    --bad-soft: #fcebea;
+    --warn-soft: #fff3d6;
+    --warn-line: #e0b54c;
+    --warn-ink: #5c4200;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    caret-color: var(--accent);
+  }
+  ::selection { background: #b6dde3; color: var(--ink); }
+
+  main { max-width: 420px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  h1 { font-size: 1.25rem; line-height: 1.2; font-weight: 700; margin: 0 0 18px; }
+  h2 { font-size: 1rem; line-height: 1.3; font-weight: 650; margin: 0 0 8px; }
+  p { margin: 0; }
+  p + p { margin-top: 8px; }
+
+  .section { margin-top: 30px; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 0.875rem; }
+  .nw { white-space: nowrap; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---------- Inputs ---------- */
+  .label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; }
+  .hint { display: block; font-size: 0.8125rem; color: var(--ink-2); margin-top: 6px; }
+
+  input[type="text"] {
+    width: 100%;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    background: #fff;
+    border: 1px solid var(--field-line);
+    border-radius: 8px;
+    padding: 9px 12px;
+    transition: border-color 150ms ease-out;
+  }
+  input[type="text"]:hover { border-color: var(--field-line-hover); }
+  input[type="text"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  input[type="text"][aria-invalid="true"] { border-color: var(--bad); }
+  input::placeholder { color: #6d808a; }
+
+  #rafts { font-size: 1.5rem; font-weight: 650; padding: 7px 12px; }
+
+  .close-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-top: 16px;
+  }
+  .close-row .label { margin: 0; }
+  .affix { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .affix input { width: 4.5em; text-align: right; }
+
+  fieldset { border: 0; margin: 16px 0 0; padding: 0; min-width: 0; }
+  legend { padding: 0; }
+  .sure-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sure-grid label { display: block; position: relative; cursor: pointer; }
+  .sure-grid input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .tile {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    padding: 9px 12px;
+    background: #fff;
+    border: 1px solid var(--field-line);
+    border-radius: 8px;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out;
+  }
+  .tile small { font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .sure-grid label:hover .tile { border-color: var(--field-line-hover); }
+  .sure-grid input:checked + .tile {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .sure-grid input:checked + .tile small { color: var(--on-accent-2); }
+  .sure-grid input:focus-visible + .tile { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .error {
+    margin-top: 10px; padding: 8px 12px; border-radius: 8px;
+    background: var(--bad-soft); color: var(--bad); font-size: 0.875rem;
+  }
+  .warn {
+    margin-bottom: 18px; padding: 10px 12px; border-radius: 8px;
+    background: var(--warn-soft); border: 1px solid var(--warn-line); color: var(--warn-ink);
+    font-size: 0.875rem;
+  }
+
+  /* ---------- What to do ---------- */
+  .todo {
+    margin-top: 24px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    border-radius: 12px;
+    padding: 16px 16px 14px;
+  }
+  .todo h2 { color: var(--accent-ink); }
+  .steps { margin: 0; padding-left: 1.5em; }
+  .steps li { padding-left: 2px; }
+  .steps li + li { margin-top: 8px; }
+  .steps li::marker { color: var(--accent); font-weight: 700; }
+  .steps .first { font-size: 1.25rem; line-height: 1.3; font-weight: 700; color: var(--accent-ink); }
+  .todo .note { margin-top: 10px; font-size: 0.875rem; color: var(--on-accent-2); }
+  .rules {
+    margin: 14px 0 0; padding: 12px 0 0; list-style: none;
+    border-top: 1px solid var(--accent-line);
+    font-size: 0.875rem; color: var(--on-accent-2);
+  }
+  .rules li + li { margin-top: 6px; }
+  .todo.empty p { color: var(--on-accent-2); }
+
+  /* ---------- Tables ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+  th {
+    text-align: left; font-weight: 600; font-size: 0.8125rem; color: var(--ink-2);
+    padding: 6px 6px; border-bottom: 1px solid var(--field-line); vertical-align: bottom;
+  }
+  td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th:first-child, td:first-child { padding-left: 0; }
+  th:last-child, td:last-child { padding-right: 0; }
+  .num { text-align: right; }
+  tr.best td { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+  tr.best td:first-child { padding-left: 6px; }
+  tr.best td:last-child { padding-right: 6px; }
+  tr.picked td { font-weight: 600; }
+  td.none { color: var(--ink-2); }
+  .tag {
+    display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 4px;
+    font-size: 0.6875rem; font-weight: 600; line-height: 1.5;
+    background: #e6ecee; color: var(--ink-2);
+  }
+  .table-note { margin-top: 8px; font-size: 0.8125rem; color: var(--ink-2); }
+
+  .avg { margin-bottom: 10px; }
+  .avg .big { font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Plain words ---------- */
+  .words ul { margin: 10px 0 0; padding-left: 1.2em; }
+  .words li + li { margin-top: 4px; }
+  .words li::marker { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Raft Race calculator</h1>
+
+  <div id="oddsWarning" class="warn" role="alert" hidden></div>
+
+  <section aria-label="Your rafts and settings">
+    <label class="field">
+      <span class="label">Rafts I have</span>
+      <input type="text" id="rafts" inputmode="numeric" autocomplete="off" placeholder="e.g. 1000">
+    </label>
+
+    <div class="close-row">
+      <label class="label" for="close">How close to the average</label>
+      <span class="affix">
+        <span aria-hidden="true">±</span>
+        <input type="text" id="close" inputmode="decimal" autocomplete="off" aria-describedby="closeUnit">
+        <span id="closeUnit">%</span>
+      </span>
+    </div>
+
+    <fieldset>
+      <legend class="label">How sure I want to be</legend>
+      <div class="sure-grid" id="sureGrid"></div>
+    </fieldset>
+
+    <p id="inputError" class="error" role="alert" hidden></p>
+  </section>
+
+  <section id="todo" class="todo" aria-live="polite"></section>
+
+  <section id="x1" class="section" hidden></section>
+  <section id="table" class="section" hidden></section>
+  <section id="words" class="section words" hidden></section>
+
+  <section class="section">
+    <label class="field">
+      <span class="label">Multipliers the game has</span>
+      <input type="text" id="mults" autocomplete="off" spellcheck="false">
+    </label>
+    <span class="hint" id="multsHint">Separate them with commas. Clear the box to go back to the game's list.</span>
+    <p id="multsError" class="error" role="alert" hidden></p>
+  </section>
+</main>
+
+<script>
+// =====================================================================
+//  EDIT HERE if the next Raft Race changes the odds.
+//  Open this file in Notepad, change the numbers, save, then reload
+//  the page.
+//
+//  One line per space on the wheel:
+//    metres   = how far that space moves you at x1
+//    chance   = chance of landing on it, in %. All chances must add up
+//               to 100, or the page shows a warning.
+//    freeSpin = true if that space also gives a free spin
+// =====================================================================
+var ODDS = [
+  { space: "1m",               metres: 1,  chance: 2,  freeSpin: false },
+  { space: "2m",               metres: 2,  chance: 20, freeSpin: false },
+  { space: "3m",               metres: 3,  chance: 12, freeSpin: false },
+  { space: "4m",               metres: 4,  chance: 12, freeSpin: false },
+  { space: "5m",               metres: 5,  chance: 22, freeSpin: false },
+  { space: "5m + 1 free spin", metres: 5,  chance: 10, freeSpin: true  },
+  { space: "8m",               metres: 8,  chance: 12, freeSpin: false },
+  { space: "20m",              metres: 20, chance: 10, freeSpin: false }
+];
+
+// Multipliers the game has. The page starts with this list, and you
+// can also change it on the page.
+var GAME_MULTIPLIERS = [1, 2, 3, 5, 10, 20, 50, 100, 150, 200, 500];
+
+// Starting value for "How close to the average", in %.
+var DEFAULT_CLOSE = 10;
+// =====================================================================
+//  End of the part you'd edit. Everything below works from the above.
+// =====================================================================
+
+// The sure levels. z is how many spreads wide the band is.
+var SURE_LEVELS = [
+  { id: "fairly", name: "Fairly sure",    pct: 80, times: "8 times out of 10",   z: 1.2816 },
+  { id: "pretty", name: "Pretty sure",    pct: 90, times: "9 times out of 10",   z: 1.6449 },
+  { id: "very",   name: "Very sure",      pct: 95, times: "19 times out of 20",  z: 1.9600 },
+  { id: "almost", name: "Almost certain", pct: 99, times: "99 times out of 100", z: 2.5758 }
+];
+var DEFAULT_SURE = "pretty";
+var ROUGH_UNDER = 30;           // plans with fewer presses than this get the "rough" note
+var STORE_KEY = "raftRaceCalc.v1";
+
+// ---------- Maths ----------
+
+// Per-raft average and spread at x1, counting the free spins one paid
+// press chains into.
+function oddsStats(odds) {
+  var sumChance = 0, pFree = 0, meanSpin = 0, ex2 = 0, exFree = 0, minMetres = Infinity;
+  odds.forEach(function (o) {
+    var p = o.chance / 100;
+    sumChance += o.chance;
+    meanSpin += p * o.metres;
+    ex2 += p * o.metres * o.metres;
+    if (o.freeSpin) { pFree += p; exFree += p * o.metres; }
+    if (o.chance > 0 && o.metres < minMetres) minMetres = o.metres;
+  });
+  var mean = meanSpin / (1 - pFree);
+  var es2 = (ex2 + 2 * exFree * mean) / (1 - pFree);
+  var sd = Math.sqrt(es2 - mean * mean);
+  var usable = pFree < 1 && isFinite(mean) && mean > 0 && isFinite(sd) && sd > 0;
+  return { sumChance: sumChance, pFree: pFree, mean: mean, sd: sd, minMetres: minMetres, usable: usable };
+}
+
+// As many presses as fit at m, then step down the list to use up the rest.
+// mults is sorted low to high and always has 1 in it.
+function makePlan(n, m, mults) {
+  if (n < m) return null;
+  var steps = [], left = n;
+  mults.filter(function (x) { return x <= m; }).reverse().forEach(function (x) {
+    var k = Math.floor(left / x);
+    if (k > 0) { steps.push({ mult: x, presses: k }); left -= k * x; }
+  });
+  var presses = 0, weight = 0;
+  steps.forEach(function (s) { presses += s.presses; weight += s.mult * s.mult * s.presses; });
+  return { mult: m, steps: steps, presses: presses, weight: weight };
+}
+
+function rangeFor(stats, n, plan, z) {
+  var avg = stats.mean * n;
+  var half = z * stats.sd * Math.sqrt(plan.weight);
+  var floor = n * stats.minMetres;
+  return {
+    avg: avg,
+    pct: 100 * half / avg,
+    lo: Math.max(avg - half, floor),
+    hi: avg + half,
+    clamped: avg - half < floor
+  };
+}
+
+// ---------- Formatting ----------
+
+function fmtInt(x) { return Math.round(x).toLocaleString("en-US"); }
+function fmtM(x) { return fmtInt(x) + "m"; }
+function fmtPct(x) { return x.toFixed(1); }
+function round1(x) { return Math.round(x * 10) / 10; }
+function plural(k, one, many) { return k === 1 ? one : many; }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function rangeCell(r) {
+  return '<span class="nw">' + fmtInt(r.lo) + '–</span><wbr><span class="nw">' + fmtM(r.hi) + '</span>';
+}
+function leftoverText(plan) {
+  if (plan.steps.length < 2) return "none";
+  return plan.steps.slice(1).map(function (s) { return s.presses + " at x" + s.mult; }).join(", ");
+}
+
+// ---------- Reading the inputs ----------
+
+function readRafts(raw) {
+  var t = raw.replace(/[,\s_]/g, "");
+  if (t === "") return { empty: true };
+  if (!/^\d+$/.test(t)) return { error: "Rafts has to be a whole number, like 1000." };
+  var n = Number(t);
+  if (!Number.isSafeInteger(n)) return { error: "That's more rafts than this page can count." };
+  if (n === 0) return { error: "With 0 rafts there's nothing to spin." };
+  return { n: n };
+}
+
+function readClose(raw) {
+  var t = raw.replace(/[%±+\s]/g, "").replace(",", ".");
+  if (t === "") return { error: "Type how close to the average you want to land, like 10." };
+  var e = Number(t);
+  if (!isFinite(e) || e <= 0) return { error: "How close has to be a number above 0, like 10." };
+  return { e: e };
+}
+
+function readMults(raw) {
+  var good = [], bad = [];
+  raw.split(/[\s,;]+/).filter(Boolean).forEach(function (tok) {
+    var t = tok.replace(/^x/i, "");
+    if (/^\d+$/.test(t) && Number(t) > 0) good.push(Number(t)); else bad.push(tok);
+  });
+  var list = good.length ? good : GAME_MULTIPLIERS.slice();
+  list.push(1);
+  list = list.filter(function (x, i) { return list.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
+  return { list: list, bad: bad };
+}
+
+// ---------- Page ----------
+
+(function () {
+  var STATS = oddsStats(ODDS);
+  var $ = function (id) { return document.getElementById(id); };
+  var raftsEl = $("rafts"), closeEl = $("close"), multsEl = $("mults");
+  var todoEl = $("todo"), x1El = $("x1"), tableEl = $("table"), wordsEl = $("words");
+  var inputErrorEl = $("inputError"), multsErrorEl = $("multsError"), oddsWarningEl = $("oddsWarning");
+
+  // Sure-level choices
+  $("sureGrid").innerHTML = SURE_LEVELS.map(function (l) {
+    return '<label><input type="radio" name="sure" value="' + l.id + '">' +
+      '<span class="tile"><span>' + l.name + '</span><small>' + l.pct + '%</small></span></label>';
+  }).join("");
+
+  // Odds check
+  if (!STATS.usable) {
+    oddsWarningEl.textContent = "The odds at the top of this file don't work, so nothing can be worked out. Check them in Notepad.";
+    oddsWarningEl.hidden = false;
+  } else if (Math.abs(STATS.sumChance - 100) > 1e-9) {
+    oddsWarningEl.textContent = "The odds at the top of this file add up to " +
+      round1(STATS.sumChance) + "%, not 100%. Fix them in Notepad, or the numbers below will be off.";
+    oddsWarningEl.hidden = false;
+  }
+
+  // Restore last visit
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (err) { saved = {}; }
+  raftsEl.value = typeof saved.rafts === "string" ? saved.rafts : "";
+  closeEl.value = typeof saved.close === "string" ? saved.close : String(DEFAULT_CLOSE);
+  multsEl.value = typeof saved.mults === "string" && saved.mults.trim() !== "" ? saved.mults : GAME_MULTIPLIERS.join(", ");
+  var sureId = SURE_LEVELS.some(function (l) { return l.id === saved.sure; }) ? saved.sure : DEFAULT_SURE;
+  document.querySelector('input[name="sure"][value="' + sureId + '"]').checked = true;
+
+  function currentSure() {
+    var checked = document.querySelector('input[name="sure"]:checked');
+    var id = checked ? checked.value : DEFAULT_SURE;
+    return SURE_LEVELS.filter(function (l) { return l.id === id; })[0];
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        rafts: raftsEl.value, close: closeEl.value, mults: multsEl.value, sure: currentSure().id
+      }));
+    } catch (err) { /* storage off: the page still works, it just won't remember */ }
+  }
+
+  function showOutputs(on) { x1El.hidden = wordsEl.hidden = tableEl.hidden = !on; }
+
+  function render() {
+    save();
+    var rafts = readRafts(raftsEl.value);
+    var close = readClose(closeEl.value);
+    var mults = readMults(multsEl.value);
+    var level = currentSure();
+
+    raftsEl.setAttribute("aria-invalid", rafts.error ? "true" : "false");
+    closeEl.setAttribute("aria-invalid", close.error ? "true" : "false");
+    multsEl.setAttribute("aria-invalid", mults.bad.length ? "true" : "false");
+
+    multsErrorEl.hidden = !mults.bad.length;
+    if (mults.bad.length) {
+      multsErrorEl.textContent = "Couldn't read " + mults.bad.map(function (b) { return '"' + b + '"'; }).join(", ") +
+        ". Use whole numbers like 1, 2, 5. Using the rest of the list.";
+    }
+
+    var errors = [rafts.error, close.error].filter(Boolean);
+    inputErrorEl.hidden = !errors.length;
+    inputErrorEl.textContent = errors.join(" ");
+
+    if (!STATS.usable || errors.length || rafts.empty) {
+      showOutputs(false);
+      todoEl.className = "todo empty";
+      todoEl.innerHTML = "<h2>What to do</h2><p>" +
+        (rafts.empty ? "Type how many rafts you have, and this shows which multiplier to use."
+                     : "Fix the box above and the answer shows up here.") + "</p>";
+      return;
+    }
+
+    var n = rafts.n, ePct = close.e, list = mults.list;
+    var rows = list.map(function (m) {
+      var plan = makePlan(n, m, list);
+      var r = plan ? rangeFor(STATS, n, plan, level.z) : null;
+      return { m: m, plan: plan, r: r, within: !!r && round1(r.pct) <= ePct };
+    });
+    var x1Row = rows[0];                      // list always starts at 1
+    var best = x1Row, evenX1Fails = !x1Row.within;
+    rows.forEach(function (row) { if (row.within) best = row; });
+
+    var avg = STATS.mean * n;
+    var eTxt = String(ePct);
+    var perRaft = STATS.mean.toFixed(1);
+
+    // 1. What to do
+    var first = best.plan.steps[0];
+    var html = "<h2>What to do</h2><ol class=\"steps\">";
+    if (evenX1Fails) {
+      html += '<li><span class="first">Use x1 for all of them. Press ' + fmtInt(n) + " " + plural(n, "time", "times") +
+        ".</span> That's the steadiest it gets, and it's still ±" + fmtPct(x1Row.r.pct) + "%.</li>";
+    } else {
+      html += '<li><span class="first">Use x' + best.m + ". Press " + fmtInt(first.presses) + " " +
+        plural(first.presses, "time", "times") + ".</span></li>";
+    }
+    if (best.plan.steps.length > 1) {
+      html += "<li>Then use up the rest: " + best.plan.steps.slice(1).map(function (s) {
+        return s.presses + " " + plural(s.presses, "press", "presses") + " at x" + s.mult;
+      }).join(", then ") + ".</li>";
+    }
+    html += "<li>That's about " + fmtM(avg) + ", and " + level.times + " you'll land between " +
+      fmtM(best.r.lo) + " and " + fmtM(best.r.hi) + ".</li></ol>";
+    if (best.plan.presses < ROUGH_UNDER) {
+      html += '<p class="note">That\'s only ' + best.plan.presses + " " + plural(best.plan.presses, "press", "presses") +
+        ", so the range is rough.</p>";
+    }
+    html += '<ul class="rules">' +
+      "<li>Don't raise the multiplier after bad spins. Each spin is random on its own, so bad luck doesn't make a good spin more likely.</li>" +
+      "<li>Spend every raft before the event ends. Each raft left over is about " + perRaft + "m you don't get.</li></ul>";
+    todoEl.className = "todo";
+    todoEl.innerHTML = html;
+
+    // 2. At x1
+    var x1Plan = x1Row.plan;
+    html = "<h2>At x1</h2>" +
+      '<p class="avg"><span class="big">' + fmtM(avg) + '</span> on average <span class="muted small">(same at every multiplier)</span></p>' +
+      '<table><thead><tr><th>How sure</th><th>Range</th><th class="num">±</th></tr></thead><tbody>' +
+      SURE_LEVELS.map(function (l) {
+        var r = rangeFor(STATS, n, x1Plan, l.z);
+        return "<tr" + (l.id === level.id ? ' class="picked"' : "") + "><td>" + l.name +
+          ' <span class="muted small">' + l.pct + "%</span></td><td>" + rangeCell(r) +
+          '</td><td class="num">' + fmtPct(r.pct) + "%</td></tr>";
+      }).join("") + "</tbody></table>";
+    if (x1Plan.presses < ROUGH_UNDER) html += '<p class="table-note">Under ' + ROUGH_UNDER + " presses, so these are rough.</p>";
+    x1El.innerHTML = html;
+
+    // 3. Table
+    var anyRough = false, anyClamped = false;
+    html = "<h2>Each multiplier</h2>" +
+      '<p class="muted small" style="margin-bottom:8px">Range is where you\'d land ' + level.times +
+      " (" + level.name + ").</p>" +
+      '<table><thead><tr><th>Use</th><th class="num">Presses</th><th>Leftover</th><th class="num">±</th><th>Range</th></tr></thead><tbody>' +
+      rows.map(function (row) {
+        if (!row.plan) {
+          return "<tr><td>x" + row.m + '</td><td class="none" colspan="4">not enough rafts</td></tr>';
+        }
+        var rough = row.plan.presses < ROUGH_UNDER;
+        anyRough = anyRough || rough;
+        anyClamped = anyClamped || row.r.clamped;
+        var isBest = row === best;
+        return "<tr" + (isBest ? ' class="best"' : "") + "><td>x" + row.m +
+          (isBest ? '<span class="sr-only"> (what to use)</span>' : "") +
+          '</td><td class="num">' + fmtInt(row.plan.steps[0].presses) + (rough ? '<br><span class="tag">rough</span>' : "") +
+          "</td><td>" + leftoverText(row.plan) + '</td><td class="num">' + fmtPct(row.r.pct) + "%</td><td>" +
+          rangeCell(row.r) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    if (anyRough) html += '<p class="table-note">Rough: under ' + ROUGH_UNDER + " presses, so that row's range is only a rough guide.</p>";
+    if (anyClamped) html += '<p class="table-note">A low end of ' + fmtM(n * STATS.minMetres) +
+      " is the least you can get (" + STATS.minMetres + "m per raft).</p>";
+    tableEl.innerHTML = html;
+
+    // 4. Plain words
+    var limit = n * Math.pow((ePct / 100) * STATS.mean / (level.z * STATS.sd), 2);
+    html = "<h2>In plain words</h2>" +
+      "<p>" + fmtInt(n) + " " + plural(n, "raft takes", "rafts take") + " you about " + fmtM(avg) +
+      " on average, whatever multiplier you use. A higher multiplier only finishes faster and swings more.</p>" +
+      "<p>At x1, " + level.times + " you'd land between " + fmtM(x1Row.r.lo) + " and " + fmtM(x1Row.r.hi) +
+      " (within ±" + fmtPct(x1Row.r.pct) + "%).</p>";
+    if (evenX1Fails) {
+      html += "<p>Even at x1 you can't be that sure of landing within ±" + eTxt + "%. At x1 it's ±" + fmtPct(x1Row.r.pct) + "%.</p>";
+    } else {
+      html += "<p>To stay within ±" + eTxt + "% of the average, " + level.times +
+        ", the highest multiplier you can use is x" + best.m + ".";
+      html += " If the game let you pick any multiplier, the limit would be about x" + limit.toFixed(2) + ".</p>";
+    }
+    html += "<ul>" + rows.map(function (row) {
+      if (!row.plan) return "<li>Using x" + row.m + ", you don't have enough rafts for one press.</li>";
+      var rough = row.plan.presses < ROUGH_UNDER ? " Rough, since it's only " + row.plan.presses + " " +
+        plural(row.plan.presses, "press", "presses") + "." : "";
+      return "<li>Using x" + row.m + ", " + level.times + " you'd land within ±" + fmtPct(row.r.pct) +
+        "% of the average (" + fmtM(row.r.lo) + " to " + fmtM(row.r.hi) + ")." + rough + "</li>";
+    }).join("") + "</ul>";
+    wordsEl.innerHTML = html;
+
+    showOutputs(true);
+  }
+
+  [raftsEl, closeEl, multsEl].forEach(function (el) { el.addEventListener("input", render); });
+  document.querySelectorAll('input[name="sure"]').forEach(function (el) { el.addEventListener("change", render); });
+  multsEl.addEventListener("change", function () {
+    if (multsEl.value.trim() === "") { multsEl.value = GAME_MULTIPLIERS.join(", "); render(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

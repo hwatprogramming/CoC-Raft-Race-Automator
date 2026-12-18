@@ -171,4 +171,5 @@ With the odds and multiplier list above:
 
 ## Next
 
-1. Build `index.html` from the above, check it against the check values, then show me.
+1. `index.html` built 18 Dec 2026 and matches every check value. Waiting for my look: what to change before it
+   counts as done.
