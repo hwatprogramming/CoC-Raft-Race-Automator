@@ -116,10 +116,11 @@ Default: Pretty sure.
    sentence and the sure-level table under it are for (starts at x1, remembered). Buttons with too few rafts are
    off. [Was "At x1", fixed to x1, below "What to do". Changed 18 Dec 2026, my ask.]
 2. **What to do.** See "Recommended action" below.
-3. **Chasing a miracle.** [18 Dec 2026, my ask.] The lucky side: what I'd get at least at 60%, 70%, 80%, 90% and
-   99.9% luck ("miracle"), with the chance of each (4 in 10 down to 1 in 1,000). It uses the multiplier with the
-   biggest swing, cause that gives the best shot at every lucky amount, and says how to play it in steps. It ends
-   with the same luck the other way, so it's honest that it's a gamble. Levels live in `LUCK_LEVELS`.
+3. **Chasing a miracle?** [18 Dec 2026, my ask, reworked same day.] "Pick the highest multiplier you can", then
+   multiplier buttons with the highest one I have rafts for picked (others tappable to compare, not remembered).
+   Under one header, "There's a … chance you'll get:", rows 0.1% (99.9th percentile)+, 10% (90th)+, 20%+, 30%+,
+   40%+, 50%+, each with "1 in N". Ends with the floor: 1m every spin. No 100th percentile, cause free spins can
+   chain forever. Levels live in `LUCK_LEVELS`.
 4. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
    the sure level I picked. Highlight the recommended row. If I have fewer rafts than a multiplier, show
    "not enough rafts" in that row.
