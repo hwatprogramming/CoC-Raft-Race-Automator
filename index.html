@@ -141,6 +141,7 @@
   legend { padding: 0; }
   .sure-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .sure-grid label { display: block; position: relative; cursor: pointer; }
+  .sure-grid label:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .sure-grid input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .tile {
     display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
@@ -230,6 +231,25 @@
   .avg { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 10px; }
   .avg .big { font-family: var(--round); font-size: 1.9rem; font-weight: 600; line-height: 1.1; }
 
+  /* ---------- What you'll get ---------- */
+  .get-say { font-size: 1.0625rem; line-height: 1.5; }
+  .get-say b { font-family: var(--round); font-weight: 600; font-size: 1.05em; }
+  .mult-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 8px; }
+  .mult-pick label { position: relative; cursor: pointer; }
+  .mult-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .mb {
+    display: block; min-width: 50px; padding: 4px 10px; text-align: center;
+    background: #fff; border: 2px solid var(--field); border-radius: 999px;
+    font-family: var(--round); font-weight: 600; font-size: 1rem; line-height: 1.4;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out;
+  }
+  .mult-pick label:hover .mb { border-color: var(--field-hover); }
+  .mult-pick input:checked + .mb { background: var(--badge); border-color: var(--navy); color: #fff; }
+  .mult-pick input:focus-visible + .mb { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--navy); }
+  .mult-pick input:disabled + .mb { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
+  .mult-pick label:has(input:disabled) { cursor: not-allowed; }
+  .get-plan { font-size: 0.875rem; color: var(--ink-2); margin-bottom: 8px; }
+
   /* ---------- Plain words ---------- */
   .words .lead b, .words .say b { font-family: var(--round); font-weight: 600; font-size: 1.05em; }
   .group {
@@ -297,9 +317,10 @@
     <p id="inputError" class="error" role="alert" hidden></p>
   </section>
 
+  <section id="get" class="card" hidden></section>
+
   <section id="todo" class="card todo" aria-live="polite"></section>
 
-  <section id="x1" class="card" hidden></section>
   <section id="table" class="card" hidden></section>
   <section id="words" class="card words" hidden></section>
 
@@ -351,7 +372,8 @@ var SURE_LEVELS = [
   { id: "fairly", name: "Fairly sure",    pct: 80, times: "8 times out of 10",   z: 1.2816 },
   { id: "pretty", name: "Pretty sure",    pct: 90, times: "9 times out of 10",   z: 1.6449 },
   { id: "very",   name: "Very sure",      pct: 95, times: "19 times out of 20",  z: 1.9600 },
-  { id: "almost", name: "Almost certain", pct: 99, times: "99 times out of 100", z: 2.5758 }
+  { id: "almost", name: "Almost certain", pct: 99, times: "99 times out of 100", z: 2.5758 },
+  { id: "dead",   name: "Dead certain",   pct: 99.9, times: "999 times out of 1,000", z: 3.2905 }
 ];
 var DEFAULT_SURE = "pretty";
 var ROUGH_UNDER = 30;           // plans with fewer presses than this get the "rough" note
@@ -462,7 +484,7 @@ function readMults(raw) {
   var STATS = oddsStats(ODDS);
   var $ = function (id) { return document.getElementById(id); };
   var raftsEl = $("rafts"), closeEl = $("close"), multsEl = $("mults");
-  var todoEl = $("todo"), x1El = $("x1"), tableEl = $("table"), wordsEl = $("words");
+  var todoEl = $("todo"), getEl = $("get"), tableEl = $("table"), wordsEl = $("words");
   var inputErrorEl = $("inputError"), multsErrorEl = $("multsError"), oddsWarningEl = $("oddsWarning");
 
   // Sure-level choices
@@ -489,6 +511,7 @@ function readMults(raw) {
   multsEl.value = typeof saved.mults === "string" && saved.mults.trim() !== "" ? saved.mults : GAME_MULTIPLIERS.join(", ");
   var sureId = SURE_LEVELS.some(function (l) { return l.id === saved.sure; }) ? saved.sure : DEFAULT_SURE;
   document.querySelector('input[name="sure"][value="' + sureId + '"]').checked = true;
+  var viewMult = Number(saved.view) > 0 ? Number(saved.view) : 1;   // multiplier shown in "What you'll get"
 
   function currentSure() {
     var checked = document.querySelector('input[name="sure"]:checked');
@@ -499,12 +522,12 @@ function readMults(raw) {
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        rafts: raftsEl.value, close: closeEl.value, mults: multsEl.value, sure: currentSure().id
+        rafts: raftsEl.value, close: closeEl.value, mults: multsEl.value, sure: currentSure().id, view: viewMult
       }));
     } catch (err) { /* storage off: the page still works, it just won't remember */ }
   }
 
-  function showOutputs(on) { x1El.hidden = wordsEl.hidden = tableEl.hidden = !on; }
+  function showOutputs(on) { getEl.hidden = wordsEl.hidden = tableEl.hidden = !on; }
 
   function render() {
     save();
@@ -578,19 +601,31 @@ function readMults(raw) {
     todoEl.className = "card todo";
     todoEl.innerHTML = html;
 
-    // 2. At x1
-    var x1Plan = x1Row.plan;
-    html = "<h2>At x1</h2>" +
+    // 2. What you'll get, at the multiplier picked with the buttons
+    var view = rows.filter(function (r) { return r.m === viewMult && r.plan; })[0] || x1Row;
+    var vPlan = view.plan;
+    html = "<h2>What you'll get</h2>" +
       '<p class="avg"><span class="big">' + fmtM(avg) + '</span><span class="muted">on average, same at every multiplier</span></p>' +
+      '<p class="get-say">With <b>' + fmtInt(n) + " " + plural(n, "raft", "rafts") + "</b>, you're <b>" + level.pct +
+      "% sure</b> to get between <b class=\"nw\">" + fmtM(view.r.lo) + "</b> and <b class=\"nw\">" + fmtM(view.r.hi) +
+      "</b> if you play at " + badge(view.m) + ".</p>" +
+      '<div class="mult-pick" role="radiogroup" aria-label="Multiplier to show">' +
+      rows.map(function (row) {
+        return '<label' + (row.plan ? "" : ' title="Not enough rafts"') + '><input type="radio" name="viewMult" value="' + row.m + '"' +
+          (row === view ? " checked" : "") + (row.plan ? "" : " disabled") + '><span class="mb">x' + row.m + "</span></label>";
+      }).join("") + "</div>" +
+      '<p class="get-plan">' + fmtInt(vPlan.steps[0].presses) + " " + plural(vPlan.steps[0].presses, "press", "presses") +
+      " at x" + vPlan.steps[0].mult +
+      (vPlan.steps.length > 1 ? ", then " + vPlan.steps.slice(1).map(function (s) { return s.presses + " at x" + s.mult; }).join(", ") : "") +
+      "." + (isRough(vPlan) ? " Under " + ROUGH_UNDER + " presses, so this is rough." : "") + "</p>" +
       '<table><thead><tr><th>How sure</th><th>Range</th><th class="num">±</th></tr></thead><tbody>' +
       SURE_LEVELS.map(function (l) {
-        var r = rangeFor(STATS, n, x1Plan, l.z);
+        var r = rangeFor(STATS, n, vPlan, l.z);
         return "<tr" + (l.id === level.id ? ' class="picked"' : "") + "><td>" + l.name +
           ' <span class="muted small">' + l.pct + '%</span></td><td class="rng">' + rangeCell(r) +
           '</td><td class="num">' + fmtPct(r.pct) + "%</td></tr>";
       }).join("") + "</tbody></table>";
-    if (isRough(x1Plan)) html += '<p class="table-note">Under ' + ROUGH_UNDER + " presses, so these are rough.</p>";
-    x1El.innerHTML = html;
+    getEl.innerHTML = html;
 
     // 3. Table
     var anyRough = false, anyClamped = false;
@@ -660,6 +695,13 @@ function readMults(raw) {
 
   [raftsEl, closeEl, multsEl].forEach(function (el) { el.addEventListener("input", render); });
   document.querySelectorAll('input[name="sure"]').forEach(function (el) { el.addEventListener("change", render); });
+  getEl.addEventListener("change", function (e) {
+    if (e.target.name !== "viewMult") return;
+    viewMult = Number(e.target.value);
+    render();
+    var again = getEl.querySelector('input[name="viewMult"][value="' + viewMult + '"]');
+    if (again) again.focus();
+  });
   multsEl.addEventListener("change", function () {
     if (multsEl.value.trim() === "") { multsEl.value = GAME_MULTIPLIERS.join(", "); render(); }
   });

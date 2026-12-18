@@ -103,13 +103,17 @@ The chances add up to 100%. Check that in code and show a warning if an edit bre
 | Pretty sure | 9 times out of 10 (90%) | 1.6449 |
 | Very sure | 19 times out of 20 (95%) | 1.9600 |
 | Almost certain | 99 times out of 100 (99%) | 2.5758 |
+| Dead certain | 999 times out of 1,000 (99.9%) | 3.2905 |
 
 Default: Pretty sure.
 
 **Outputs**, updating as I type:
 
-1. **What to do.** At the top, cause it's what I'll look at mid-game. See "Recommended action" below.
-2. **At x1.** Always shown. Average distance, and the range at each of the four sure levels, in metres and ± %.
+1. **What you'll get.** Right under the inputs. Average distance, then one sentence: "With 1,852 rafts, you're 90%
+   sure to get between 11,579m and 12,373m if you play at x1." A button per multiplier changes which one the
+   sentence and the sure-level table under it are for (starts at x1, remembered). Buttons with too few rafts are
+   off. [Was "At x1", fixed to x1, below "What to do". Changed 18 Dec 2026, my ask.]
+2. **What to do.** See "Recommended action" below.
 3. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
    the sure level I picked. Highlight the recommended row. If I have fewer rafts than a multiplier, show
    "not enough rafts" in that row.
@@ -180,4 +184,8 @@ With the odds and multiplier list above:
 
 ## Next
 
-Nothing queued. The calculator page is done and live (18 Dec 2026).
+1. **Plan for the whole event, not just the rafts I have now.** [Asked 18 Dec 2026. Ask me more before starting.]
+   Count what I've saved up and what I mean to spend over the whole event. Dailies give about 1,400 a day if I
+   finish them all. Estimate how many rafts I'll have by the end of the event, then run the calculator on that.
+   - To ask when I start: what pinballs are and how they turn into rafts, how long the event runs, and whether
+     1,400 a day means rafts or pinballs.
