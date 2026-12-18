@@ -15,6 +15,11 @@ output style. Only rules specific to this project go here.]
 
 - **One file: `index.html`** at the repo root. Plain HTML, CSS and JavaScript all in that one file. No libraries,
   no build step, no internet. I open it by double-clicking. It also works on my phone if I copy the file over.
+- **Live at https://hwatprogramming.github.io/CoC-Raft-Race-Automator/** (GitHub Pages, from `main`). Every push
+  to `main` updates it in about a minute. [Since 18 Dec 2026. The repo is public for this, cause free GitHub
+  Pages needs a public repo. So nothing private goes in here.]
+- **Playwright can't open `file:` pages.** To check the page, serve the folder first
+  (`python -m http.server 8765 --bind 127.0.0.1`) and open `http://127.0.0.1:8765/index.html`.
 - **Keep it plain and easy to scan.** It's a tool screen (Impeccable's Operate mode), not a design project. Small
   window: one column, fits about 420px wide, works on a phone too.
 - **The odds go in a clearly marked table at the top of the script**, so I can edit them in Notepad if the next Raft
@@ -171,5 +176,4 @@ With the odds and multiplier list above:
 
 ## Next
 
-1. `index.html` built 18 Dec 2026 and matches every check value. Waiting for my look: what to change before it
-   counts as done.
+Nothing queued. The calculator page is done and live (18 Dec 2026).
