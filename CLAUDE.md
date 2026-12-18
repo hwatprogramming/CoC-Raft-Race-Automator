@@ -132,11 +132,11 @@ Default: Pretty sure.
    you'd end up under the average" (or "close to the average either way" when it's under 55%). Amounts under the
    average are red. Ends with "You can't get less than 1,852m: that's 1m from every spin."
    [My ask: the impression has to be "most of the time you'll get way less than average".]
-6. **Chances on the wheel.** Under the multipliers box, read-only, straight from the odds table.
-7. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
+5. **Chances on the wheel.** At the bottom, under the multipliers box, read-only, straight from the odds table.
+6. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
    the sure level I picked. Highlight the recommended row. If I have fewer rafts than a multiplier, show
    "not enough rafts" in that row.
-8. **Summary in words.** Plain sentences. No symbols like σ or z, no "standard deviation". Use "9 times out of 10",
+7. **Summary in words.** Plain sentences. No symbols like σ or z, no "standard deviation". Use "9 times out of 10",
    not "90% confidence". Example with 1,000 rafts, ±10%, Pretty sure:
    - "1,000 rafts take you about 6,467m on average, whatever multiplier you use. A higher multiplier only finishes
      faster and swings more."
