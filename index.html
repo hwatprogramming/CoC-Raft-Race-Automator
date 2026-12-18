@@ -290,6 +290,26 @@
   .luck-list .amt .tag { font-family: "Nunito", sans-serif; }
   .luck-list .amt .lo { font-family: "Nunito", sans-serif; font-weight: 600; font-size: 0.8125rem; color: var(--ink-2); }
   .risk .luck-list li.top .amt { font-size: 1.3rem; }
+  .luck-list .amt.under { color: var(--l-deep); }
+  .risk .luck-list li.top .amt:not(.under) { color: var(--navy); }
+  .risk-box {
+    margin: 2px 0 12px; padding: 10px 14px 12px; border-radius: 14px;
+    background: #fff; border: 2px solid var(--l-head);
+  }
+  .risk-box p + p { margin-top: 0; }
+  .risk-box .get-range { margin-top: 2px; color: var(--l-deep); }
+  .risk-small { font-size: 0.875rem; color: var(--ink-2); }
+
+  /* ---------- Chances on the wheel ---------- */
+  .odds { margin-top: 18px; }
+  .odds-list { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+  .odds-list li {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    padding: 6px 4px; border-bottom: 1px dashed var(--line);
+  }
+  .odds-list li:last-child { border-bottom: 0; }
+  .odds-list .pc { font-weight: 800; }
+  .odds-list .free { color: var(--swingy); font-weight: 700; }
   .luck-list .often { font-size: 0.8125rem; color: var(--ink-2); }
   .luck-list li.top { background: var(--l-top); border-radius: 10px; border-bottom-color: transparent; }
   .luck-list li.top .chance { background: var(--l-deep); color: #fff; }
@@ -379,6 +399,12 @@
     </label>
     <span class="hint">Separate them with commas. Clear the box to go back to the game's list.</span>
     <p id="multsError" class="error" role="alert" hidden></p>
+
+    <div class="odds">
+      <span class="label">Chances on the wheel</span>
+      <ul class="odds-list" id="oddsList"></ul>
+      <span class="hint">From the game's Rules screen. They're in the table at the top of this file if the next Raft Race changes them.</span>
+    </div>
   </section>
 </main>
 
@@ -506,13 +532,13 @@ function rangeCell(r) {
 function rangeWords(r) {
   return '<span class="nw">' + fmtM(r.lo) + '</span> to <span class="nw">' + fmtM(r.hi) + '</span>';
 }
-function planLine(plan) {
+function planLine(plan, exact) {
   var first = plan.steps[0];
   return fmtInt(first.presses) + " " + plural(first.presses, "press", "presses") + " at x" + first.mult +
     (plan.steps.length > 1 ? ", then " + plan.steps.slice(1).map(function (s) {
       return '<span class="nw">' + s.presses + " at x" + s.mult + "</span>";
     }).join(", ") : "") + "." +
-    (plan.presses < ROUGH_UNDER ? ' <span class="tag" title="Under ' + ROUGH_UNDER + ' presses, so these are rough">rough</span>' : "");
+    (!exact && plan.presses < ROUGH_UNDER ? ' <span class="tag" title="Under ' + ROUGH_UNDER + ' presses, so these are rough">rough</span>' : "");
 }
 function multButtons(name, label, rows, selected) {
   return '<div class="mult-pick" role="radiogroup" aria-label="' + label + '">' + rows.map(function (row) {
@@ -523,6 +549,71 @@ function multButtons(name, label, rows, selected) {
 function leftoverText(plan) {
   if (plan.steps.length < 2) return '<span class="dash">–</span>';
   return plan.steps.slice(1).map(function (s) { return '<span class="nw">' + s.presses + " at x" + s.mult + "</span>"; }).join(", ");
+}
+
+// ---------- Real spins, for the two luck cards ----------
+// The bell curve is symmetric: it always says half your results land below the
+// average. Real spins aren't: most land on 2-5m, and rare 20m spaces and free-spin
+// chains pull the average up. With few presses that matters (at x500 you end up
+// under the average about 6 times in 10), so the luck cards play the plan out
+// thousands of times instead. Same settings always give the same numbers.
+var SIM_UNDER = 300;            // plans with this many presses or more use the bell curve: it's already close there
+var SPIN_TABLE = (function () {
+  var total = 0, run = 0, table = [];
+  ODDS.forEach(function (o) { total += o.chance; });
+  ODDS.forEach(function (o) { run += o.chance / total; table.push({ upTo: run, metres: o.metres, free: o.freeSpin }); });
+  table[table.length - 1].upTo = 1;
+  return table;
+})();
+function seededRandom(seed) {
+  return function () {
+    seed = (seed + 0x6D2B79F5) | 0;
+    var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function onePress(rand) {                    // metres from one paid press at x1, free spins included
+  var total = 0;
+  for (var guard = 0; guard < 1000; guard++) {
+    var r = rand(), i = 0;
+    while (r >= SPIN_TABLE[i].upTo) i++;
+    total += SPIN_TABLE[i].metres;
+    if (!SPIN_TABLE[i].free) break;
+  }
+  return total;
+}
+var simCache = {}, simCacheSize = 0;
+// Where results land for this plan. at(p): the result a fraction p of tries stay under.
+function resultSpread(stats, n, plan) {
+  var avg = stats.mean * n, spread = stats.sd * Math.sqrt(plan.weight);
+  if (plan.presses >= SIM_UNDER) {
+    return { exact: false, below: 0.5, avg: avg, spread: spread };
+  }
+  var key = n + ":" + plan.steps.map(function (st) { return st.mult + "x" + st.presses; }).join(",");
+  if (!simCache[key]) {
+    if (simCacheSize > 40) { simCache = {}; simCacheSize = 0; }
+    var sims = Math.min(40000, Math.floor(3000000 / plan.presses));
+    var rand = seededRandom(n * 7919 + plan.mult), totals = new Float64Array(sims);
+    for (var k = 0; k < sims; k++) {
+      var t = 0;
+      for (var j = 0; j < plan.steps.length; j++) {
+        for (var q = 0; q < plan.steps[j].presses; q++) t += plan.steps[j].mult * onePress(rand);
+      }
+      totals[k] = t;
+    }
+    totals.sort();
+    var under = 0;
+    while (under < sims && totals[under] < avg) under++;
+    simCache[key] = { totals: totals, below: under / sims };
+    simCacheSize++;
+  }
+  var c = simCache[key];
+  return { exact: true, below: c.below, avg: avg, totals: c.totals };
+}
+function resultAt(rs, p, z) {                // z: the bell-curve answer, used when not simulated
+  if (!rs.exact) return rs.avg + z * rs.spread;
+  return rs.totals[Math.min(rs.totals.length - 1, Math.floor(p * rs.totals.length))];
 }
 
 // ---------- Reading the inputs ----------
@@ -570,6 +661,12 @@ function readMults(raw) {
   $("sureGrid").innerHTML = SURE_LEVELS.map(function (l) {
     return '<label><input type="radio" name="sure" value="' + l.id + '">' +
       '<span class="tile"><span>' + l.name + '</span><small>' + l.pct + '%</small></span></label>';
+  }).join("");
+
+  // Chances on the wheel, straight from the odds table
+  $("oddsList").innerHTML = ODDS.map(function (o) {
+    var name = o.freeSpin ? o.metres + 'm <span class="free">+ 1 free spin</span>' : o.metres + "m";
+    return "<li><span>" + name + '</span><span class="pc">' + o.chance + "%</span></li>";
   }).join("");
 
   // Odds check
@@ -684,7 +781,7 @@ function readMults(raw) {
     todoEl.innerHTML = html;
 
     // Chasing a miracle / Understand the risk: same card, lucky side (+1) or unlucky side (-1).
-    // Both start on the highest multiplier you have rafts for.
+    // Both start on the highest multiplier you have rafts for, and use real spins (see resultSpread).
     var floorM = n * STATS.minMetres;
     function luckCard(o) {
       var pick = null, highest = null, anyFloor = false;
@@ -694,20 +791,24 @@ function readMults(raw) {
         if (row.m === o.mult) pick = row;
       });
       pick = pick || highest;
-      var spread = STATS.sd * Math.sqrt(pick.plan.weight);
+      var rs = resultSpread(STATS, n, pick.plan);
       var levels = o.side > 0 ? LUCK_LEVELS : LUCK_LEVELS.slice().reverse();
       var items = levels.map(function (l, i) {
-        var raw = avg + o.side * l.z * spread, atFloor = raw <= floorM;
+        var p = o.side > 0 ? 1 - l.chance / 100 : l.chance / 100;
+        var raw = resultAt(rs, p, o.side * l.z), atFloor = raw <= floorM;
         anyFloor = anyFloor || atFloor;
+        var under = o.side < 0 && !atFloor && raw < avg;
         return "<li" + (i === 0 ? ' class="top"' : "") + '><span class="chance">' + l.chance + "%</span>" +
-          '<span class="amt">' + (o.range && !atFloor ? '<span class="lo">' + fmtM(floorM) + " to</span> " : "") +
+          '<span class="amt' + (under ? " under" : "") + '">' +
+          (o.range && !atFloor ? '<span class="lo">' + fmtM(floorM) + " to</span> " : "") +
           fmtM(Math.max(raw, floorM)) + o.after +
           (atFloor ? ' <span class="tag" title="That much bad luck takes you all the way down to the floor">floor</span>' : "") +
           '</span><span class="often">' + l.often + "</span></li>";
       }).join("");
       return "<h2>" + o.title + '</h2><div class="todo-body"><p class="luck-sub">' + o.sub + "</p>" +
         multButtons(o.name, o.label, rows, pick) +
-        '<p class="get-plan">' + planLine(pick.plan) + "</p>" +
+        '<p class="get-plan">' + planLine(pick.plan, rs.exact) + "</p>" +
+        (o.lead ? o.lead(rs) : "") +
         '<p class="luck-head">' + o.head + '</p><ul class="luck-list">' + items + "</ul>" +
         o.foot(anyFloor) + "</div>";
     }
@@ -724,9 +825,22 @@ function readMults(raw) {
       side: -1, mult: riskMult, name: "riskMult", label: "Multiplier for the risk",
       title: "Being responsible?", sub: "Understand the risk.",
       head: "There's a &hellip; chance you'll get:", after: "", range: true,
+      lead: function (rs) {
+        var tenths = Math.round(rs.below * 10);
+        var typical = resultAt(rs, 0.5, 0);
+        var most = rs.below >= 0.55;
+        return '<div class="risk-box">' +
+          '<p class="get-line">' + (most ? "Most of the time you'll get <b>less than the average</b>." :
+            "At this multiplier you'll land close to the average either way.") + "</p>" +
+          '<p class="get-range">' + fmtM(typical) + ' <span class="and">' + (most ? "is what you'd usually get" : "is the usual result") + "</span></p>" +
+          '<p class="risk-small">' + (most ? tenths + " times in 10 you'd end up under the " + fmtM(avg) + " average." :
+            "About half the time you'd end up under the " + fmtM(avg) + " average.") + "</p>" +
+          "</div>";
+      },
       foot: function (anyFloor) {
-        return '<p class="note">You can\'t get less than <b class="nw">' + fmtM(floorM) + "</b>: that's " + STATS.minMetres +
-          "m from every spin." + (anyFloor ? " A floor row means that much bad luck takes you all the way down to it." : "") + "</p>";
+        return '<p class="note">Amounts in red are under the ' + fmtM(avg) + " average. You can't get less than <b class=\"nw\">" +
+          fmtM(floorM) + "</b>: that's " + STATS.minMetres + "m from every spin." +
+          (anyFloor ? " A floor row means that much bad luck takes you all the way down to it." : "") + "</p>";
       }
     });
 

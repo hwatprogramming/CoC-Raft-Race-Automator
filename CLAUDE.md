@@ -84,6 +84,11 @@ The chances add up to 100%. Check that in code and show a warning if an edit bre
 - **Highest multiplier that keeps me within ±e** (e = 0.10 for 10%) at z: about N × (e · mean / (z · sd))².
   Show this as a plain number. But pick the actual answer by running the plan for each multiplier in my list,
   and taking the highest one whose ± % stays within ±e.
+- **The two luck cards simulate real spins instead** (plans under 300 presses). [18 Dec 2026.] The normal curve is
+  symmetric, so it always says half land below the average. Real spins are skewed: most land on 2-5m and rare 20m
+  spaces and free-spin chains pull the average up. At x500 with 1,852 rafts you end up under the 11,976m average
+  about 6 times in 10, and the usual result is about 10,610m. The risk card leads with that. Same settings always
+  give the same numbers (seeded). Everything else, and the check values, still use the normal curve.
 - This uses the normal curve, and it's close. In a simulation, 100 rafts at x1 landed inside the 90% band 90.2% of
   the time, and 1,000 rafts at x3 landed within ±10% 96.7% of the time. If the plan has under 30 presses, add a
   small note that the numbers for that row are rough.
@@ -123,11 +128,15 @@ Default: Pretty sure.
 4. **Being responsible? Understand the risk.** [18 Dec 2026, my ask.] Same card flipped: rows from 99.9% at the top
    down to 0.1%, each a range from the floor (rafts × 1m) up to that amount, e.g. "10%: 1,852m to 5,495m". Both
    cards highlight their first row. A row the maths puts at or under the floor shows just the floor with a "floor"
-   tag. Ends with "You can't get less than 1,852m: that's 1m from every spin."
-5. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
+   tag. Leads with a box: "Most of the time you'll get less than the average", the usual result, and "6 times in 10
+   you'd end up under the average" (or "close to the average either way" when it's under 55%). Amounts under the
+   average are red. Ends with "You can't get less than 1,852m: that's 1m from every spin."
+   [My ask: the impression has to be "most of the time you'll get way less than average".]
+6. **Chances on the wheel.** Under the multipliers box, read-only, straight from the odds table.
+7. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
    the sure level I picked. Highlight the recommended row. If I have fewer rafts than a multiplier, show
    "not enough rafts" in that row.
-6. **Summary in words.** Plain sentences. No symbols like σ or z, no "standard deviation". Use "9 times out of 10",
+8. **Summary in words.** Plain sentences. No symbols like σ or z, no "standard deviation". Use "9 times out of 10",
    not "90% confidence". Example with 1,000 rafts, ±10%, Pretty sure:
    - "1,000 rafts take you about 6,467m on average, whatever multiplier you use. A higher multiplier only finishes
      faster and swings more."
