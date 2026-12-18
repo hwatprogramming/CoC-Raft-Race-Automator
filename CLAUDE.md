@@ -1,0 +1,174 @@
+# CoC Raft Race Automator
+
+Tools for Clash of Critters' Raft Race event. The first piece is a small calculator page. I type how many rafts
+I have, and it shows how far they'll take me on average and how far off that I could land at each multiplier.
+Then it says it all in plain words and tells me what to do.
+
+[The bot itself isn't being built. My call, 28 Nov 2026: the multiplier can't raise the average, so a bot pressing
+for me adds little. The repo name keeps that door open. The whole talk is in the diary:
+`../mAI-Diary/docs/repos/ideas/coc-raft-race-automator.md`.]
+
+## How to work on this
+
+[General working rules live in `~/.claude/CLAUDE.md` and the AI Behaviour Augments
+output style. Only rules specific to this project go here.]
+
+- **One file: `index.html`** at the repo root. Plain HTML, CSS and JavaScript all in that one file. No libraries,
+  no build step, no internet. I open it by double-clicking. It also works on my phone if I copy the file over.
+- **Keep it plain and easy to scan.** It's a tool screen (Impeccable's Operate mode), not a design project. Small
+  window: one column, fits about 420px wide, works on a phone too.
+- **The odds go in a clearly marked table at the top of the script**, so I can edit them in Notepad if the next Raft
+  Race changes them. Same for the default multiplier list. Work out everything else from the table. Never type
+  6.47 or 5.61 into the code.
+- **After building**, open it with Playwright CLI in its own session (`-s=raft`), enter the check values below and
+  compare. Fix what's off, then show me.
+- No `doc/` folder yet (no repo journal or backlog). That's fine for something this small.
+
+## How the event works
+
+- You collect rafts. A multiplier sets how many rafts one press uses: at x5, one press costs 5 rafts.
+- **Multipliers the game has:** x1, x2, x3, x5, x10, x20, x50, x100, x150, x200, x500. [My list, 18 Dec 2026.]
+- Each press lands on one space and moves you that many metres, times the multiplier.
+- One space is "5m + 1 free spin". The free spin uses the same multiplier as the press that won it, can't be
+  changed, and costs no rafts. It can land on the free-spin space again, and chain.
+- My goal: as much distance as possible from a fixed number of rafts.
+
+**Odds**, from the game's own Rules screen (point 7), 18 Dec 2026:
+
+| Space | Metres | Chance | Free spin? |
+|---|---|---|---|
+| 1m | 1 | 2% | no |
+| 2m | 2 | 20% | no |
+| 3m | 3 | 12% | no |
+| 4m | 4 | 12% | no |
+| 5m | 5 | 22% | no |
+| 5m + 1 free spin | 5 | 10% | yes |
+| 8m | 8 | 12% | no |
+| 20m | 20 | 10% | no |
+
+The chances add up to 100%. Check that in code and show a warning if an edit breaks it.
+
+## The maths
+
+**Per raft at x1**, counting the free spins one paid press chains into. With `p` = chance and `v` = metres:
+
+- `pFree` = total chance of free-spin spaces = 0.10
+- `meanSpin` = Σ p·v = 5.82
+- **`mean`** (per raft) = meanSpin / (1 − pFree) = **6.4667m**
+- `EX2` = Σ p·v² = 59.5
+- `EXfree` = Σ p·v over free-spin spaces only = 0.5
+- `ES2` = (EX2 + 2 · EXfree · mean) / (1 − pFree) = 73.296
+- **`sd`** (per raft) = √(ES2 − mean²) = **5.6106m**
+
+**For N rafts at multiplier m:**
+
+- **Plan:** as many presses as fit at m. Then spend what's left by stepping down my list: as many as fit at the
+  next lower multiplier, and so on, down to x1. Every raft gets used. x1 always counts as available.
+  - Example: 1,234 rafts at x5 is 246 presses at x5, then 1 at x3, then 1 at x1. 248 presses.
+- **Average total = mean × N, the same at every multiplier.**
+- **Spread** `s` = sd × √(Σ mᵢ × raftsᵢ), summed over each multiplier the plan uses (raftsᵢ = rafts spent at
+  mᵢ). With no leftover that's sd × √(m × N). The multiplier only changes the spread.
+- At a confidence level with value z, I land within ± z·s of the average.
+  - As a %: ± 100 · z · s / (mean · N).
+  - In metres: from mean·N − z·s to mean·N + z·s. The low end can't go below N × the smallest space (1m), so
+    clamp it there.
+- **Highest multiplier that keeps me within ±e** (e = 0.10 for 10%) at z: about N × (e · mean / (z · sd))².
+  Show this as a plain number. But pick the actual answer by running the plan for each multiplier in my list,
+  and taking the highest one whose ± % stays within ±e.
+- This uses the normal curve, and it's close. In a simulation, 100 rafts at x1 landed inside the 90% band 90.2% of
+  the time, and 1,000 rafts at x3 landed within ±10% 96.7% of the time. If the plan has under 30 presses, add a
+  small note that the numbers for that row are rough.
+
+## What the page does
+
+**Inputs.** Remember all of them between visits with `localStorage`.
+
+- **Rafts I have**: a whole number.
+- **Multipliers the game has**: a short list, filled in with the game's list above. I can edit it if an event
+  changes it.
+- **How close to the average**: ± %, default 10.
+- **How sure I want to be**: plain names, with the % in small text next to each:
+
+| Name | Means | z |
+|---|---|---|
+| Fairly sure | 8 times out of 10 (80%) | 1.2816 |
+| Pretty sure | 9 times out of 10 (90%) | 1.6449 |
+| Very sure | 19 times out of 20 (95%) | 1.9600 |
+| Almost certain | 99 times out of 100 (99%) | 2.5758 |
+
+Default: Pretty sure.
+
+**Outputs**, updating as I type:
+
+1. **What to do.** At the top, cause it's what I'll look at mid-game. See "Recommended action" below.
+2. **At x1.** Always shown. Average distance, and the range at each of the four sure levels, in metres and ± %.
+3. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
+   the sure level I picked. Highlight the recommended row. If I have fewer rafts than a multiplier, show
+   "not enough rafts" in that row.
+4. **Summary in words.** Plain sentences. No symbols like σ or z, no "standard deviation". Use "9 times out of 10",
+   not "90% confidence". Example with 1,000 rafts, ±10%, Pretty sure:
+   - "1,000 rafts take you about 6,467m on average, whatever multiplier you use. A higher multiplier only finishes
+     faster and swings more."
+   - "At x1, 9 times out of 10 you'd land between 6,175m and 6,759m (within ±4.5%)."
+   - "To stay within ±10% of the average, 9 times out of 10, the highest multiplier you can use is x3."
+   - Then one line per multiplier: "Using x5, 9 times out of 10 you'd land within ±10.1% of the average
+     (5,814m to 7,119m)."
+   - If even x1 can't stay within ±e, say so plainly: "Even at x1 you can't be that sure of landing within ±10%.
+     At x1 it's ±14.3%."
+
+### Recommended action
+
+What playing it best means, from the maths: every multiplier gives the same average distance. A higher one gets
+there in fewer presses, with bigger swings. So the best play is the **highest multiplier my comfort with swings
+allows** (fewest presses, same average), and **using every raft**. Write it as steps I can follow:
+
+1. "Use x3. Press 333 times."
+2. "Then use up the rest: 1 press at x1." (Leave this line out if nothing's left over.)
+3. "That's about 6,467m, and 9 times out of 10 you'll land between 5,961m and 6,972m."
+
+Then these lines, always:
+
+- "Don't raise the multiplier after bad spins. Each spin is random on its own, so bad luck doesn't make a good
+  spin more likely."
+- "Spend every raft before the event ends. Each raft left over is about 6.5m you don't get."
+
+Edge cases:
+
+- If even x1 can't stay within ±e: "Use x1 for all of them. That's the steadiest it gets, and it's still ±14.3%."
+- If I don't mind swings (Fairly sure with a wide ±), the answer can be a big multiplier with only a few presses.
+  That's fine, show it, with the rough-numbers note.
+
+## Check values
+
+With the odds and multiplier list above:
+
+| Rafts | Multiplier | Plan | Sure level | Range | ± % |
+|---|---|---|---|---|---|
+| 1,000 | x1 | 1,000 at x1 | Fairly sure | 6,239m to 6,694m | 3.5% |
+| 1,000 | x1 | 1,000 at x1 | Pretty sure | 6,175m to 6,759m | 4.5% |
+| 1,000 | x1 | 1,000 at x1 | Very sure | 6,119m to 6,814m | 5.4% |
+| 1,000 | x1 | 1,000 at x1 | Almost certain | 6,010m to 6,924m | 7.1% |
+| 1,000 | x3 | 333 at x3, 1 at x1 | Pretty sure | 5,961m to 6,972m | 7.8% |
+| 1,000 | x3 | 333 at x3, 1 at x1 | Very sure | 5,865m to 7,069m | 9.3% |
+| 1,000 | x5 | 200 at x5 | Pretty sure | 5,814m to 7,119m | 10.1% |
+| 1,000 | x10 | 100 at x10 | Pretty sure | 5,544m to 7,390m | 14.3% |
+| 1,000 | x500 | 2 at x500 | Pretty sure | 1,000m (clamped) to 12,992m | 100.9% |
+| 1,234 | x5 | 246 at x5, 1 at x3, 1 at x1 | Pretty sure | 7,256m to 8,704m | 9.1% |
+| 1,234 | x10 | 123 at x10, 1 at x3, 1 at x1 | Pretty sure | 6,956m to 9,004m | 12.8% |
+| 10,000 | x20 | 500 at x20 | Pretty sure | 60,539m to 68,794m | 6.4% |
+| 100 | x1 | 100 at x1 | Pretty sure | 554m to 739m | 14.3% |
+
+- 1,000 rafts: average 6,467m, spread at x1 177.4m.
+- Highest multiplier as a plain number, 1,000 rafts, ±10%: Fairly sure 8.09, Pretty sure 4.91, Very sure 3.46,
+  Almost certain 2.00.
+- **Recommended multiplier for ±10%:**
+
+| Rafts | Fairly sure | Pretty sure | Very sure | Almost certain |
+|---|---|---|---|---|
+| 1,000 | x5 | x3 | x3 | x2 |
+| 1,234 | x10 | x5 | x3 | x2 |
+| 10,000 | x50 | x20 | x20 | x20 |
+
+## Next
+
+1. Build `index.html` from the above, check it against the check values, then show me.
