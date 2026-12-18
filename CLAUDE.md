@@ -126,12 +126,12 @@ Default: Pretty sure.
 
 **Outputs**, updating as I type:
 
-1. **What you'll get.** Right under the inputs. Average distance, then a box with fixed lines so it doesn't
+1. **What to do.** Right under the inputs, cause it's what I'll look at mid-game. See "Recommended action" below.
+2. **What you'll get.** Under "What to do". Average distance, then a box with fixed lines so it doesn't
    reflow when settings change: "With 1,852 rafts, you're 90%
    sure to get between 11,579m and 12,373m if you play at x1." A button per multiplier changes which one the
    sentence and the sure-level table under it are for (starts at x1, remembered). Buttons with too few rafts are
-   off. [Was "At x1", fixed to x1, below "What to do". Changed 18 Dec 2026, my ask.]
-2. **What to do.** See "Recommended action" below.
+   off. [Was "At x1", fixed to x1. Moved above "What to do", then back under it, 18 Dec 2026, my ask.]
 3. **Chasing a miracle?** [18 Dec 2026, my ask, reworked same day.] "Pick the highest multiplier you can", then
    multiplier buttons with the highest one I have rafts for picked (others tappable to compare, not remembered).
    Under one header, "There's a … chance you'll get:", rows 0.1%, 10%, 20% … 90%, 99.9%, each "Xm+" with
