@@ -119,12 +119,17 @@ Default: Pretty sure.
 3. **Chasing a miracle?** [18 Dec 2026, my ask, reworked same day.] "Pick the highest multiplier you can", then
    multiplier buttons with the highest one I have rafts for picked (others tappable to compare, not remembered).
    Under one header, "There's a … chance you'll get:", rows 0.1% (99.9th percentile)+, 10% (90th)+, 20%+, 30%+,
-   40%+, 50%+, then the unlucky side 60%, 70%, 80%, 90%, 99.9% (0.1th percentile)+, each with "1 in N". Ends with the floor: 1m every spin. No 100th percentile, cause free spins can
-   chain forever. Levels live in `LUCK_LEVELS`.
-4. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
+   40%+, 50%+, each with "1 in N". No 100th percentile, cause free spins can chain forever. Levels live in
+   `LUCK_LEVELS`.
+4. **Being responsible? Understand the risk.** [18 Dec 2026, my ask.] Same card flipped to the unlucky side: same
+   chances, each row a range from the floor (rafts × 1m) up to that amount, e.g. "10%: 1,852m to 5,495m". A row
+   the maths puts at or under the floor shows just the floor with a "floor" tag. Ends with "You can't get less
+   than 1,852m: that's 1m from every spin." [I tried the unlucky rows inside the miracle card first (60–99.9%)
+   and moved them out to this card.]
+5. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
    the sure level I picked. Highlight the recommended row. If I have fewer rafts than a multiplier, show
    "not enough rafts" in that row.
-5. **Summary in words.** Plain sentences. No symbols like σ or z, no "standard deviation". Use "9 times out of 10",
+6. **Summary in words.** Plain sentences. No symbols like σ or z, no "standard deviation". Use "9 times out of 10",
    not "90% confidence". Example with 1,000 rafts, ±10%, Pretty sure:
    - "1,000 rafts take you about 6,467m on average, whatever multiplier you use. A higher multiplier only finishes
      faster and swings more."

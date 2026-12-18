@@ -269,27 +269,32 @@
   .get-plan { font-size: 0.875rem; line-height: 1.45; min-height: 2.9em; color: var(--ink-2); margin-bottom: 6px; }
 
   /* ---------- Chasing a miracle ---------- */
-  .miracle { padding: 0; overflow: hidden; background: #f6f0ff; }
-  .miracle h2 { margin: 0; padding: 9px 14px; background: #bf9cff; color: var(--navy); border-bottom: 2px solid var(--navy); }
+  .luck { padding: 0; overflow: hidden; background: var(--l-bg); }
+  .luck h2 { margin: 0; padding: 9px 14px; background: var(--l-head); color: var(--navy); border-bottom: 2px solid var(--navy); }
+  .miracle { --l-bg: #f6f0ff; --l-head: #bf9cff; --l-line: #d9cdf2; --l-pale: #e6dbff; --l-ink: #3d2380; --l-top: #ece2ff; --l-deep: #4a2a96; }
+  .risk    { --l-bg: #fff2ef; --l-head: #ff9d8a; --l-line: #f3cfc7; --l-pale: #ffdcd4; --l-ink: #7d2216; --l-top: #ffe3dc; --l-deep: #a8321f; }
   .luck-sub { font-weight: 700; margin-bottom: 0 !important; }
-  .miracle .mult-pick input:checked + .mb { background: #4a2a96; }
+  .luck .mult-pick input:checked + .mb { background: var(--l-deep); }
   .luck-head { margin: 6px 0 6px !important; font-family: var(--round); font-weight: 600; font-size: 1.05rem; }
   .luck-list { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
   .luck-list li {
     display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 10px;
-    padding: 7px 6px; border-bottom: 1px dashed #d9cdf2;
+    padding: 7px 6px; border-bottom: 1px dashed var(--l-line);
   }
   .luck-list li:last-child { border-bottom: 0; }
   .luck-list .chance {
     justify-self: start; min-width: 56px; padding: 1px 8px; border-radius: 999px; text-align: center;
-    background: #e6dbff; color: #3d2380; font-weight: 800; font-size: 0.9375rem;
+    background: var(--l-pale); color: var(--l-ink); font-weight: 800; font-size: 0.9375rem;
   }
   .luck-list .amt { font-family: var(--round); font-weight: 600; font-size: 1.15rem; }
+  .luck-list .amt .tag { font-family: "Nunito", sans-serif; }
+  .luck-list .amt .lo { font-family: "Nunito", sans-serif; font-weight: 600; font-size: 0.8125rem; color: var(--ink-2); }
+  .risk .luck-list li.top .amt { font-size: 1.3rem; }
   .luck-list .often { font-size: 0.8125rem; color: var(--ink-2); }
-  .luck-list li.top { background: #ece2ff; border-radius: 10px; border-bottom-color: transparent; }
-  .luck-list li.top .chance { background: #4a2a96; color: #fff; }
-  .luck-list li.top .amt { font-size: 1.45rem; color: #4a2a96; }
-  .miracle .note { margin-top: 10px; font-size: 0.875rem; color: var(--ink-2); }
+  .luck-list li.top { background: var(--l-top); border-radius: 10px; border-bottom-color: transparent; }
+  .luck-list li.top .chance { background: var(--l-deep); color: #fff; }
+  .luck-list li.top .amt { font-size: 1.45rem; color: var(--l-deep); }
+  .luck .note { margin-top: 10px; font-size: 0.875rem; color: var(--ink-2); }
 
   /* ---------- Plain words ---------- */
   .words .lead b, .words .say b { font-family: var(--round); font-weight: 600; font-size: 1.05em; }
@@ -361,7 +366,8 @@
   <section id="get" class="card" hidden></section>
 
   <section id="todo" class="card todo" aria-live="polite"></section>
-  <section id="miracle" class="card miracle" hidden></section>
+  <section id="miracle" class="card luck miracle" hidden></section>
+  <section id="risk" class="card luck risk" hidden></section>
 
   <section id="table" class="card" hidden></section>
   <section id="words" class="card words" hidden></section>
@@ -420,20 +426,15 @@ var SURE_LEVELS = [
 var DEFAULT_SURE = "pretty";
 // "Chasing a miracle": the least you'd get with this much luck.
 // pct 90 means a result better than 90 tries in 100, so a 10% chance of it or more.
-// No 100: free spins can chain forever, so there's no top. z here is one-sided,
-// and below 50 it goes negative (the unlucky side).
+// No 100: free spins can chain forever, so there's no top. z here is one-sided.
+// "Understand the risk" uses the same levels flipped: the chance of getting less than.
 var LUCK_LEVELS = [
   { pct: 99.9, z: 3.0902, often: "1 in 1,000" },
   { pct: 90,   z: 1.2816, often: "1 in 10" },
   { pct: 80,   z: 0.8416, often: "1 in 5" },
   { pct: 70,   z: 0.5244, often: "3 in 10" },
   { pct: 60,   z: 0.2533, often: "2 in 5" },
-  { pct: 50,   z: 0,      often: "1 in 2" },
-  { pct: 40,   z: -0.2533, often: "3 in 5" },
-  { pct: 30,   z: -0.5244, often: "7 in 10" },
-  { pct: 20,   z: -0.8416, often: "4 in 5" },
-  { pct: 10,   z: -1.2816, often: "9 in 10" },
-  { pct: 0.1,  z: -3.0902, often: "999 in 1,000" }
+  { pct: 50,   z: 0,      often: "1 in 2" }
 ];
 var ROUGH_UNDER = 30;           // plans with fewer presses than this get the "rough" note
 var STORE_KEY = "raftRaceCalc.v1";
@@ -557,7 +558,7 @@ function readMults(raw) {
   var STATS = oddsStats(ODDS);
   var $ = function (id) { return document.getElementById(id); };
   var raftsEl = $("rafts"), closeEl = $("close"), multsEl = $("mults");
-  var todoEl = $("todo"), miracleEl = $("miracle"), getEl = $("get"), tableEl = $("table"), wordsEl = $("words");
+  var todoEl = $("todo"), miracleEl = $("miracle"), riskEl = $("risk"), getEl = $("get"), tableEl = $("table"), wordsEl = $("words");
   var inputErrorEl = $("inputError"), multsErrorEl = $("multsError"), oddsWarningEl = $("oddsWarning");
 
   // Sure-level choices
@@ -586,6 +587,7 @@ function readMults(raw) {
   document.querySelector('input[name="sure"][value="' + sureId + '"]').checked = true;
   var viewMult = Number(saved.view) > 0 ? Number(saved.view) : 1;   // multiplier shown in "What you'll get"
   var luckMult = 0;   // multiplier in "Chasing a miracle"; 0 = the highest you have rafts for
+  var riskMult = 0;   // same for "Understand the risk"
 
   function currentSure() {
     var checked = document.querySelector('input[name="sure"]:checked');
@@ -601,7 +603,7 @@ function readMults(raw) {
     } catch (err) { /* storage off: the page still works, it just won't remember */ }
   }
 
-  function showOutputs(on) { miracleEl.hidden = getEl.hidden = wordsEl.hidden = tableEl.hidden = !on; }
+  function showOutputs(on) { riskEl.hidden = miracleEl.hidden = getEl.hidden = wordsEl.hidden = tableEl.hidden = !on; }
 
   function render() {
     save();
@@ -676,29 +678,48 @@ function readMults(raw) {
     todoEl.className = "card todo";
     todoEl.innerHTML = html;
 
-    // Chasing a miracle: starts on the highest multiplier you have rafts for
-    var luckRow = null, highest = null;
-    rows.forEach(function (row) {
-      if (!row.plan) return;
-      highest = row;
-      if (row.m === luckMult) luckRow = row;
-    });
-    luckRow = luckRow || highest;
-    var luckS = STATS.sd * Math.sqrt(luckRow.plan.weight);
+    // Chasing a miracle / Understand the risk: same card, lucky side (+1) or unlucky side (-1).
+    // Both start on the highest multiplier you have rafts for.
     var floorM = n * STATS.minMetres;
-    html = '<h2>Chasing a miracle?</h2><div class="todo-body">' +
-      '<p class="luck-sub">Pick the highest multiplier you can.</p>' +
-      multButtons("luckMult", "Multiplier for the miracle", rows, luckRow) +
-      '<p class="get-plan">' + planLine(luckRow.plan) + "</p>" +
-      '<p class="luck-head">There\'s a &hellip; chance you\'ll get:</p>' +
-      '<ul class="luck-list">' + LUCK_LEVELS.map(function (l, i) {
+    function luckCard(o) {
+      var pick = null, highest = null, anyFloor = false;
+      rows.forEach(function (row) {
+        if (!row.plan) return;
+        highest = row;
+        if (row.m === o.mult) pick = row;
+      });
+      pick = pick || highest;
+      var spread = STATS.sd * Math.sqrt(pick.plan.weight);
+      var items = LUCK_LEVELS.map(function (l, i) {
+        var raw = avg + o.side * l.z * spread, atFloor = raw <= floorM;
+        anyFloor = anyFloor || atFloor;
         return "<li" + (i === 0 ? ' class="top"' : "") + '><span class="chance">' + Number((100 - l.pct).toFixed(1)) + "%</span>" +
-          '<span class="amt">' + fmtM(Math.max(avg + l.z * luckS, floorM)) + "+</span>" +
-          '<span class="often">' + l.often + "</span></li>";
-      }).join("") + "</ul>" +
-      '<p class="note">And you\'re sure to get at least <b class="nw">' + fmtM(floorM) + "</b>: that's " +
-      STATS.minMetres + "m from every spin.</p></div>";
-    miracleEl.innerHTML = html;
+          '<span class="amt">' + (o.range && !atFloor ? '<span class="lo">' + fmtM(floorM) + " to</span> " : "") +
+          fmtM(Math.max(raw, floorM)) + o.after +
+          (atFloor ? ' <span class="tag" title="That much bad luck takes you all the way down to the floor">floor</span>' : "") +
+          '</span><span class="often">' + l.often + "</span></li>";
+      }).join("");
+      return "<h2>" + o.title + '</h2><div class="todo-body"><p class="luck-sub">' + o.sub + "</p>" +
+        multButtons(o.name, o.label, rows, pick) +
+        '<p class="get-plan">' + planLine(pick.plan) + "</p>" +
+        '<p class="luck-head">' + o.head + '</p><ul class="luck-list">' + items + "</ul>" +
+        o.foot(anyFloor) + "</div>";
+    }
+    miracleEl.innerHTML = luckCard({
+      side: 1, mult: luckMult, name: "luckMult", label: "Multiplier for the miracle",
+      title: "Chasing a miracle?", sub: "Pick the highest multiplier you can.",
+      head: "There's a &hellip; chance you'll get:", after: "+",
+      foot: function () { return ""; }
+    });
+    riskEl.innerHTML = luckCard({
+      side: -1, mult: riskMult, name: "riskMult", label: "Multiplier for the risk",
+      title: "Being responsible?", sub: "Understand the risk.",
+      head: "There's a &hellip; chance you'll get:", after: "", range: true,
+      foot: function (anyFloor) {
+        return '<p class="note">You can\'t get less than <b class="nw">' + fmtM(floorM) + "</b>: that's " + STATS.minMetres +
+          "m from every spin." + (anyFloor ? " A floor row means that much bad luck takes you all the way down to it." : "") + "</p>";
+      }
+    });
 
     // 2. What you'll get, at the multiplier picked with the buttons
     var view = rows.filter(function (r) { return r.m === viewMult && r.plan; })[0] || x1Row;
@@ -801,6 +822,7 @@ function readMults(raw) {
   }
   pickMult(getEl, "viewMult", function (m) { viewMult = m; });
   pickMult(miracleEl, "luckMult", function (m) { luckMult = m; });
+  pickMult(riskEl, "riskMult", function (m) { riskMult = m; });
   multsEl.addEventListener("change", function () {
     if (multsEl.value.trim() === "") { multsEl.value = GAME_MULTIPLIERS.join(", "); render(); }
   });
