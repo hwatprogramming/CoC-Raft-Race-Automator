@@ -25,7 +25,8 @@ output style. Only rules specific to this project go here.]
 - **Look: themed on the game's own art.** [18 Dec 2026, my ask.] Sea-blue background, cream cards with a navy
   outline, orange "What to do" header, yellow for the pick, dark multiplier badges like the game's x100 button.
   Headings in Fredoka, body text in Nunito (I didn't want it looking like a default font). Both are built into
-  the file as base64 so it stays offline. The game's art itself isn't on the page.
+  the file as base64 so it stays offline. The game's art isn't on the page, except the tab icon: the game's raft, cut out of its spin button, on a
+  sea-blue circle (my ask, 18 Dec 2026). It's a 64px PNG built into the page.
 - **The odds go in a clearly marked table at the top of the script**, so I can edit them in Notepad if the next Raft
   Race changes them. Same for the default multiplier list. Work out everything else from the table. Never type
   6.47 or 5.61 into the code.
@@ -131,7 +132,7 @@ Default: Pretty sure.
    Under one header, "There's a … chance you'll get:", rows 0.1%, 10%, 20% … 90%, 99.9%, each "Xm+" with
    "1 in N". No 0 or 100, cause free spins can chain forever. Chances live in `LUCK_LEVELS`, shared with the next card.
 4. **Being responsible? Understand the risk.** [18 Dec 2026, my ask.] Same buttons as the miracle card. Under
-   "There's a … chance you'll end up with less than:", rows from 99.9% at the top down to 0.1%, each "Xm". One extra
+   "There's a … chance you'll end up with:", rows from 99.9% at the top down to 0.1%, each "less than Xm". One extra
    row, highlighted, shows where the average falls (at x500: "59%: 11,976m, the average"). If a row already has that
    exact chance it gets the tag instead. Amounts under the average are red. Ends with "You can't get less than
    1,852m: that's 1m from every spin." [Tried and dropped: a range per row ("1,852m to 5,495m"), and a lead box
