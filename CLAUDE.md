@@ -166,7 +166,8 @@ allows** (fewest presses, same average), and **using every raft**. Write it as s
 
 1. "Use x3. Press 333 times."
 2. "Then use up the rest: 1 press at x1." (Leave this line out if nothing's left over.)
-3. "That's about 6,467m, and 9 times out of 10 you'll land between 5,961m and 6,972m."
+3. "That's about 6,467m on average. / 9 times out of 10 you'll land / between 5,961m and 6,972m." Three fixed lines,
+   so changing the sure level doesn't move the numbers to a different row. [18 Dec 2026, my ask.]
 
 Then these lines, always:
 
