@@ -47,6 +47,7 @@
   }
 
   *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
@@ -142,7 +143,8 @@
   #rafts { font-family: var(--round); font-size: 1.8rem; font-weight: 600; padding: 4px 14px; }
 
   .close-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
-  .close-row .label { margin: 0; }
+  .close-row .label { margin: 0; display: block; }
+  #avgInLabel { font-family: var(--round); font-weight: 600; font-size: 1.05em; }
   .affix { display: flex; align-items: center; gap: 6px; font-family: var(--round); font-weight: 600; font-size: 1.1rem; }
   .affix input { width: 4.2em; text-align: right; }
 
@@ -367,13 +369,15 @@
     </label>
 
     <div class="close-row">
-      <label class="label" for="close">How close to the average</label>
+      <label class="label" for="close">How close to the <span id="avgInLabel"></span>average</label>
       <span class="affix">
         <span aria-hidden="true">±</span>
         <input type="text" id="close" inputmode="decimal" autocomplete="off" aria-describedby="closeUnit">
         <span id="closeUnit">%</span>
       </span>
     </div>
+
+    <span class="hint" id="closeHint" hidden></span>
 
     <fieldset>
       <legend class="label">How sure I want to be</legend>
@@ -727,6 +731,16 @@ function readMults(raw) {
     var errors = [rafts.error, close.error].filter(Boolean);
     inputErrorEl.hidden = !errors.length;
     inputErrorEl.textContent = errors.join(" ");
+
+    // The average, in the "How close" label, and what the ± means in metres
+    var avgNow = STATS.usable && rafts.n ? STATS.mean * rafts.n : 0;
+    $("avgInLabel").textContent = avgNow ? fmtM(avgNow) + " " : "";
+    var closeHintEl = $("closeHint");
+    closeHintEl.hidden = !(avgNow && close.e);
+    if (avgNow && close.e) {
+      closeHintEl.textContent = "±" + close.e + "% means landing between " +
+        fmtM(Math.max(avgNow * (1 - close.e / 100), rafts.n * STATS.minMetres)) + " and " + fmtM(avgNow * (1 + close.e / 100)) + ".";
+    }
 
     if (!STATS.usable || errors.length || rafts.empty) {
       showOutputs(false);

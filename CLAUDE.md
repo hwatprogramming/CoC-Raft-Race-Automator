@@ -100,7 +100,8 @@ The chances add up to 100%. Check that in code and show a warning if an edit bre
 - **Rafts I have**: a whole number.
 - **Multipliers the game has**: a short list, filled in with the game's list above. I can edit it if an event
   changes it.
-- **How close to the average**: ± %, default 10.
+- **How close to the average**: ± %, default 10. The label shows the average once rafts are in ("How close to the 11,976m
+  average"), with a line under it turning the ± into metres ("±10% means landing between 10,779m and 13,174m").
 - **How sure I want to be**: plain names, with the % in small text next to each:
 
 | Name | Means | z |
