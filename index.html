@@ -303,6 +303,8 @@
   .help-list li + li { margin-top: 6px; }
   .help-list li::marker { color: var(--orange); }
   .help-line { margin-top: 12px !important; padding-top: 10px; border-top: 2px dashed var(--line); }
+  .help-line p + ul { margin-top: 6px; }
+  .help-note { margin-top: 10px !important; font-size: 0.8125rem; }
   .help a { color: var(--blue); font-weight: 700; text-underline-offset: 2px; }
   .help a:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 4px; }
 
@@ -423,10 +425,18 @@
       <li><b>Don't chase losses.</b> Each spin is random on its own. A bad run doesn't make the next spin more likely to be good.</li>
       <li><b>Take a break if it stops being fun,</b> or if you're spending more time or money than you meant to.</li>
     </ul>
-    <p class="help-line"><b>Need to talk to someone?</b> Befrienders Worldwide is a charity that lists free,
-      confidential helplines around the world, run by volunteers.
-      <a href="https://befrienders.org/find-support-now/" target="_blank" rel="noopener">Find one in your country</a>
-      (befrienders.org).</p>
+    <div class="help-line">
+      <p><b>Need someone to talk to?</b></p>
+      <ul class="help-list help-links">
+        <li><a href="https://befrienders.org/find-support-now/" target="_blank" rel="noopener">Befrienders Worldwide</a>:
+          a charity that lists free, confidential helplines in countries around the world, answered by volunteers.
+          For when you're struggling, with gambling or anything else.</li>
+        <li><a href="https://gamblersanonymous.org/" target="_blank" rel="noopener">Gamblers Anonymous</a>:
+          free support groups for people who want to stop gambling, with meetings in many countries. No fees.</li>
+      </ul>
+      <p class="help-note">Both are free and non-profit. This page isn't linked to them and nobody pays for them to be here.
+        They're listed because I care about the people who play.</p>
+    </div>
   </footer>
 </main>
 

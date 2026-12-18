@@ -59,8 +59,11 @@ output style. Only rules specific to this project go here.]
 The chances add up to 100%. Check that in code and show a warning if an edit breaks it.
 
 **Play it safe**, a footer card at the very bottom. [18 Dec 2026, my ask.] Four short points (set a limit, a higher
-multiplier never raises the average, don't chase losses, take a break) and a link to Befrienders Worldwide's
-"Find support now" page (a charity listing free helplines by country). [Gambling Therapy was there first. I
+multiplier never raises the average, don't chase losses, take a break), then "Need someone to talk to?" with
+Befrienders Worldwide's "Find support now" page (a charity listing free helplines by country) and Gamblers
+Anonymous (free support groups, no fees), each with a line on what it's for. A note under them says both are free
+and non-profit, the page isn't linked to them or paid to list them, and they're there cause I care about the
+people who play. [I don't want it to look like I'm promoting a business.] [Gambling Therapy was there first. I
 swapped it, cause I wanted something like an SOS or suicide hotline that reads as trustworthy, not a service.
 I picked the worldwide finder over Singapore or Malaysia lines, 18 Dec 2026.]
 
