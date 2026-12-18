@@ -22,6 +22,9 @@ output style. Only rules specific to this project go here.]
   (`python -m http.server 8765 --bind 127.0.0.1`) and open `http://127.0.0.1:8765/index.html`.
 - **Keep it plain and easy to scan.** It's a tool screen (Impeccable's Operate mode), not a design project. Small
   window: one column, fits about 420px wide, works on a phone too.
+- **Look: themed on the game's own art.** [18 Dec 2026, my ask.] Sea-blue background, cream cards with a navy
+  outline, orange "What to do" header, yellow for the pick, dark multiplier badges like the game's x100 button.
+  Headings in Fredoka, built into the file as base64 so it stays offline. The game's art itself isn't on the page.
 - **The odds go in a clearly marked table at the top of the script**, so I can edit them in Notepad if the next Raft
   Race changes them. Same for the default multiplier list. Work out everything else from the table. Never type
   6.47 or 5.61 into the code.
@@ -116,8 +119,9 @@ Default: Pretty sure.
      faster and swings more."
    - "At x1, 9 times out of 10 you'd land between 6,175m and 6,759m (within ±4.5%)."
    - "To stay within ±10% of the average, 9 times out of 10, the highest multiplier you can use is x3."
-   - Then one line per multiplier: "Using x5, 9 times out of 10 you'd land within ±10.1% of the average
-     (5,814m to 7,119m)."
+   - Then one line per multiplier, grouped under "Steady enough: within ±10%" and "Too swingy: over ±10%", each
+     line a badge, the range and the ± %. [Was one long sentence per multiplier. I found eleven of those messy, so
+     18 Dec 2026 it changed to this. The separate "At x1, ..." sentence went too, cause the x1 line says it.]
    - If even x1 can't stay within ±e, say so plainly: "Even at x1 you can't be that sure of landing within ±10%.
      At x1 it's ±14.3%."
 
