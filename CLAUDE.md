@@ -219,3 +219,8 @@ With the odds and multiplier list above:
    finish them all. Estimate how many rafts I'll have by the end of the event, then run the calculator on that.
    - To ask when I start: what pinballs are and how they turn into rafts, how long the event runs, and whether
      1,400 a day means rafts or pinballs.
+
+## Offline notes
+
+[Keep this section last. I type here when I'm offline or out of usage. Claude works through
+the notes next session and takes out the done ones.]
