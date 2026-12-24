@@ -16,6 +16,9 @@ multiplier is recommended for them to use." It's for other players too, not only
 - A target distance box (chance of reaching X metres) came up 25 Dec 2026. Left out, cause it's for someone chasing
   a number, which isn't this purpose. It could come back if the purpose changes.
 
+- Went over the whole page 25 Dec 2026, with Impeccable too: no redesign needed. "Chasing a miracle?", "Being
+  responsible?" and "What you'll get" repeat some numbers, but they stay, cause they're the fun stats part.
+
 ## How to work on this
 
 [General working rules live in `~/.claude/CLAUDE.md` and the AI Behaviour Augments
@@ -233,7 +236,8 @@ With the odds and multiplier list above:
 
 ## Next
 
-1. **Plan for the whole event, not just the rafts I have now.** [Asked 18 Dec 2026. Ask me more before starting.]
+1. **Plan for the whole event, not just the rafts I have now.** [Asked 18 Dec 2026. Ask me more before starting.
+   On hold since 25 Dec 2026: it's more for my own planning than for the purpose at the top. Not started.]
    Count what I've saved up and what I mean to spend over the whole event. Dailies give about 1,400 a day if I
    finish them all. Estimate how many rafts I'll have by the end of the event, then run the calculator on that.
    - To ask when I start: what pinballs are and how they turn into rafts, how long the event runs, and whether
