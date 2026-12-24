@@ -139,15 +139,24 @@
     box-shadow: 0 0 0 3px var(--sun);
   }
   input[type="text"][aria-invalid="true"] { border-color: var(--bad); }
-  input::placeholder { color: #6a809b; }
+  input::placeholder { color: #5d7390; }
 
   #rafts { font-family: var(--round); font-size: 1.8rem; font-weight: 600; padding: 4px 14px; }
 
-  .close-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+  .settings { margin-top: 16px; padding: 0 12px; background: #fff; border: 2px solid var(--field); border-radius: 12px; }
+  .settings[open] { padding-bottom: 12px; }
+  .settings summary { padding: 11px 0; font-size: 0.9rem; font-weight: 650; cursor: pointer; }
+  .settings summary b { margin-left: 6px; font-weight: 800; }
+  .settings:hover { border-color: var(--field-hover); }
+  .settings:has(summary:focus-visible) { border-color: var(--navy); box-shadow: 0 0 0 3px var(--sun); }
+  .settings summary:focus-visible { outline: none; }
+  .close-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
   .close-row .label { margin: 0; display: block; }
   #avgInLabel { font-family: var(--round); font-weight: 600; font-size: 1.05em; }
   .affix { display: flex; align-items: center; gap: 6px; font-family: var(--round); font-weight: 600; font-size: 1.1rem; }
   .affix input { width: 4.2em; text-align: right; }
+  .done-field { display: block; margin-top: 16px; }
+  .done-field .affix input { flex: 1; width: auto; min-width: 0; text-align: left; }
 
   fieldset { border: 0; margin: 16px 0 0; padding: 0; min-width: 0; }
   legend { padding: 0; }
@@ -206,6 +215,7 @@
   }
   .steps li.lead-step::before { top: 2px; }
   .steps .first { font-family: var(--round); font-size: 1.45rem; font-weight: 600; line-height: 1.3; }
+  .steps .why { display: block; margin-top: 2px; font-size: 0.875rem; color: var(--ink-2); }
   .land-step .ls { display: block; }
   .ls-range { white-space: nowrap; }
   .ls-range strong { font-family: var(--round); font-weight: 600; font-size: 1.1em; }
@@ -233,6 +243,9 @@
   .scroll { overflow-x: auto; }
   #table table { font-size: 0.8125rem; letter-spacing: -0.01em; }
   #table th, #table td { padding-left: 4px; padding-right: 4px; }
+  @media (max-width: 400px) {
+    #table th, #table td { padding-left: 2px; padding-right: 2px; }
+  }
   td.rng { white-space: nowrap; }
   tr.best td { background: var(--sun-soft); font-weight: 700; }
   tr.best td:first-child { border-radius: 10px 0 0 10px; }
@@ -240,7 +253,7 @@
   tr.picked td { font-weight: 700; }
   tr.picked td:first-child { color: var(--navy); }
   tr.rough td { color: var(--muted-row); }
-  tr.rough .x { background: #6f80ad; }
+  tr.rough .x { background: #56689c; }
   td.none, .dash { color: var(--ink-2); }
   .table-note { margin-top: 8px; font-size: 0.8125rem; color: var(--ink-2); }
   .sub { margin: -4px 0 10px; font-size: 0.875rem; color: var(--ink-2); }
@@ -258,11 +271,11 @@
   .get-line b { font-weight: 800; }
   .get-range { margin-top: 4px !important; font-family: var(--round); font-weight: 600; font-size: 1.6rem; line-height: 1.2; }
   .get-range .and { font-family: "Nunito", sans-serif; font-weight: 600; font-size: 1rem; color: var(--ink-2); margin: 0 2px; }
-  .mult-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px; margin: 12px 0 8px; }
+  .mult-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 8px; margin: 12px 0 8px; }
   .mult-pick label { position: relative; cursor: pointer; }
   .mult-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .mb {
-    display: block; padding: 4px 0; text-align: center;
+    display: block; padding: 9px 0; text-align: center;
     background: #fff; border: 2px solid var(--field); border-radius: 999px;
     font-family: var(--round); font-weight: 600; font-size: 1rem; line-height: 1.4;
     transition: border-color 150ms ease-out, background-color 150ms ease-out;
@@ -310,6 +323,12 @@
   .help-note { margin-top: 10px !important; font-size: 0.8125rem; }
   .help a { color: var(--blue); font-weight: 700; text-underline-offset: 2px; }
   .help a:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 4px; }
+
+  /* ---------- Folded card: multipliers and wheel chances ---------- */
+  .fold summary { font-family: var(--round); font-weight: 600; font-size: 1.2rem; line-height: 1.2; color: var(--blue); cursor: pointer; }
+  .fold[open] summary { margin-bottom: 14px; }
+  .fold:not([open]) { padding-bottom: 14px; }
+  .fold summary:focus-visible { outline: 2px solid var(--navy); outline-offset: 4px; border-radius: 4px; }
 
   /* ---------- Chances on the wheel ---------- */
   .odds { margin-top: 18px; }
@@ -377,6 +396,17 @@
       <input type="text" id="rafts" inputmode="numeric" autocomplete="off" placeholder="e.g. 1000">
     </label>
 
+    <label class="field done-field">
+      <span class="label">Distance I've already travelled</span>
+      <span class="affix">
+        <input type="text" id="done" inputmode="numeric" autocomplete="off" placeholder="e.g. 5000">
+        <span aria-hidden="true">m</span>
+      </span>
+    </label>
+    <span class="hint" id="doneHint" hidden></span>
+
+    <details class="settings" id="settings">
+    <summary>Settings <b id="settingsNow"></b></summary>
     <div class="close-row">
       <label class="label" for="close">How close to the <span id="avgInLabel"></span>average</label>
       <span class="affix">
@@ -392,6 +422,7 @@
       <legend class="label">How sure I want to be</legend>
       <div class="sure-grid" id="sureGrid"></div>
     </fieldset>
+    </details>
 
     <p id="inputError" class="error" role="alert" hidden></p>
   </section>
@@ -405,7 +436,8 @@
   <section id="table" class="card" hidden></section>
   <section id="words" class="card words" hidden></section>
 
-  <section class="card">
+  <details class="card fold" id="gameCard">
+    <summary>Multipliers and wheel chances</summary>
     <label class="field">
       <span class="label">Multipliers the game has</span>
       <input type="text" id="mults" autocomplete="off" spellcheck="false">
@@ -418,7 +450,7 @@
       <ul class="odds-list" id="oddsList"></ul>
       <span class="hint">From the game's Rules screen. They're in the table at the top of this file if the next Raft Race changes them.</span>
     </div>
-  </section>
+  </details>
 
   <footer class="card help">
     <h2>Play it safe</h2>
@@ -663,6 +695,14 @@ function readRafts(raw) {
   return { n: n };
 }
 
+// Distance already travelled. Blank counts as 0.
+function readDone(raw) {
+  var t = raw.replace(/[,\s_]/g, "").replace(/m$/i, "");
+  if (t === "") return { d: 0 };
+  if (!/^\d+$/.test(t) || !Number.isSafeInteger(Number(t))) return { error: "Distance travelled has to be a whole number, like 5000." };
+  return { d: Number(t) };
+}
+
 function readClose(raw) {
   var t = raw.replace(/[%±+\s]/g, "").replace(",", ".");
   if (t === "") return { error: "Type how close to the average you want to land, like 10." };
@@ -688,7 +728,7 @@ function readMults(raw) {
 (function () {
   var STATS = oddsStats(ODDS);
   var $ = function (id) { return document.getElementById(id); };
-  var raftsEl = $("rafts"), closeEl = $("close"), multsEl = $("mults");
+  var raftsEl = $("rafts"), doneEl = $("done"), closeEl = $("close"), multsEl = $("mults");
   var todoEl = $("todo"), miracleEl = $("miracle"), riskEl = $("risk"), getEl = $("get"), tableEl = $("table"), wordsEl = $("words");
   var inputErrorEl = $("inputError"), multsErrorEl = $("multsError"), oddsWarningEl = $("oddsWarning");
 
@@ -718,6 +758,7 @@ function readMults(raw) {
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (err) { saved = {}; }
   raftsEl.value = typeof saved.rafts === "string" ? saved.rafts : "";
+  doneEl.value = typeof saved.done === "string" ? saved.done : "";
   closeEl.value = typeof saved.close === "string" ? saved.close : String(DEFAULT_CLOSE);
   multsEl.value = typeof saved.mults === "string" && saved.mults.trim() !== "" ? saved.mults : GAME_MULTIPLIERS.join(", ");
   var sureId = SURE_LEVELS.some(function (l) { return l.id === saved.sure; }) ? saved.sure : DEFAULT_SURE;
@@ -735,7 +776,7 @@ function readMults(raw) {
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        rafts: raftsEl.value, close: closeEl.value, mults: multsEl.value, sure: currentSure().id, view: viewMult
+        rafts: raftsEl.value, done: doneEl.value, close: closeEl.value, mults: multsEl.value, sure: currentSure().id, view: viewMult
       }));
     } catch (err) { /* storage off: the page still works, it just won't remember */ }
   }
@@ -745,23 +786,36 @@ function readMults(raw) {
   function render() {
     save();
     var rafts = readRafts(raftsEl.value);
+    var done = readDone(doneEl.value);
     var close = readClose(closeEl.value);
     var mults = readMults(multsEl.value);
     var level = currentSure();
 
     raftsEl.setAttribute("aria-invalid", rafts.error ? "true" : "false");
+    doneEl.setAttribute("aria-invalid", done.error ? "true" : "false");
     closeEl.setAttribute("aria-invalid", close.error ? "true" : "false");
     multsEl.setAttribute("aria-invalid", mults.bad.length ? "true" : "false");
 
     multsErrorEl.hidden = !mults.bad.length;
     if (mults.bad.length) {
+      $("gameCard").open = true;
       multsErrorEl.textContent = "Couldn't read " + mults.bad.map(function (b) { return '"' + b + '"'; }).join(", ") +
         ". Use whole numbers like 1, 2, 5. Using the rest of the list.";
     }
 
-    var errors = [rafts.error, close.error].filter(Boolean);
+    // Folded settings line. A mistake inside opens it, so the box to fix is in view.
+    $("settingsNow").textContent = (close.e ? "±" + close.e + "%, " : "") + level.name;
+    if (close.error) $("settings").open = true;
+
+    var errors = [rafts.error, done.error, close.error].filter(Boolean);
     inputErrorEl.hidden = !errors.length;
     inputErrorEl.textContent = errors.join(" ");
+
+    // Rafts already used, estimated from the distance already travelled
+    var usedNow = STATS.usable && done.d ? Math.max(1, Math.round(done.d / STATS.mean)) : 0;
+    $("doneHint").hidden = !usedNow;
+    $("doneHint").textContent = usedNow ? "You've used about " + fmtInt(usedNow) + " " + plural(usedNow, "raft", "rafts") +
+      " to get there, going by the average." : "";
 
     // The average, in the "How close" label, and what the ± means in metres
     var avgNow = STATS.usable && rafts.n ? STATS.mean * rafts.n : 0;
@@ -805,7 +859,8 @@ function readMults(raw) {
         plural(n, "time", "times") + ".</span><br>That's the steadiest it gets, and it's still ±" + fmtPct(x1Row.r.pct) + "%.</li>";
     } else {
       html += '<li class="lead-step"><span class="first"><span class="nw">Use ' + badge(best.m) + ".</span> Press " + fmtInt(first.presses) + " " +
-        plural(first.presses, "time", "times") + ".</span></li>";
+        plural(first.presses, "time", "times") + ".</span>" +
+        '<span class="why">Why x' + best.m + "? It's the fastest one that still lands within " + eTxt + "% of the average, " + level.times + ".</span></li>";
     }
     if (best.plan.steps.length > 1) {
       html += "<li>Then use up the rest: " + best.plan.steps.slice(1).map(function (s, i, all) {
@@ -816,7 +871,13 @@ function readMults(raw) {
     // Fixed lines, so changing the sure level only changes the words, not where they wrap
     html += '<li class="land-step"><span class="ls">That\'s about <strong>' + fmtM(avg) + "</strong> on average.</span>" +
       '<span class="ls">' + level.times.charAt(0).toUpperCase() + level.times.slice(1) + " you'll land</span>" +
-      '<span class="ls ls-range">between <strong>' + fmtM(best.r.lo) + "</strong> and <strong>" + fmtM(best.r.hi) + "</strong>.</span></li></ol>";
+      '<span class="ls ls-range">between <strong>' + fmtM(best.r.lo) + "</strong> and <strong>" + fmtM(best.r.hi) + "</strong>.</span></li>";
+    if (done.d > 0) {
+      html += '<li class="land-step"><span class="ls">Add the ' + fmtM(done.d) + " you've already done,</span>" +
+        '<span class="ls">and you\'ll finish at about <strong>' + fmtM(done.d + avg) + "</strong> in total,</span>" +
+        '<span class="ls ls-range">between <strong>' + fmtM(done.d + best.r.lo) + "</strong> and <strong>" + fmtM(done.d + best.r.hi) + "</strong>.</span></li>";
+    }
+    html += "</ol>";
     if (isRough(best.plan)) {
       html += '<p class="note">That\'s only ' + best.plan.presses + " " + plural(best.plan.presses, "press", "presses") +
         ", so the range is rough.</p>";
@@ -943,7 +1004,6 @@ function readMults(raw) {
     tableEl.innerHTML = html;
 
     // 4. Plain words
-    var limit = n * Math.pow((ePct / 100) * STATS.mean / (level.z * STATS.sd), 2);
     html = "<h2>In plain words</h2>" +
       '<p class="lead">' + fmtInt(n) + " " + plural(n, "raft takes", "rafts take") + " you about <b>" + fmtM(avg) +
       "</b> on average, whatever multiplier you use. A higher multiplier only finishes faster and swings more.</p>";
@@ -952,7 +1012,6 @@ function readMults(raw) {
     } else {
       html += '<p class="say">To stay within ±' + eTxt + "% of the average, " + level.times +
         ', the highest multiplier you can use is <span class="nw">' + badge(best.m) + ".</span>";
-      if (limit >= 1) html += " If the game let you pick any multiplier, the limit would be about x" + limit.toFixed(2) + ".";
       html += "</p>";
     }
 
@@ -983,7 +1042,7 @@ function readMults(raw) {
     showOutputs(true);
   }
 
-  [raftsEl, closeEl, multsEl].forEach(function (el) { el.addEventListener("input", render); });
+  [raftsEl, doneEl, closeEl, multsEl].forEach(function (el) { el.addEventListener("input", render); });
   document.querySelectorAll('input[name="sure"]').forEach(function (el) { el.addEventListener("change", render); });
   function pickMult(el, name, set) {
     el.addEventListener("change", function (e) {

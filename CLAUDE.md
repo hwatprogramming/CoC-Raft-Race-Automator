@@ -8,6 +8,14 @@ Then it says it all in plain words and tells me what to do.
 for me adds little. The repo name keeps that door open. The whole talk is in the diary:
 `../mAI-Diary/docs/repos/ideas/coc-raft-race-automator.md`.]
 
+**Purpose** [25 Dec 2026, my words]: "just be a fun informational stats calculator and for people to know how much
+multiplier is recommended for them to use." It's for other players too, not only me. Check new features against this.
+
+- I might evolve this repo into something more later. So don't treat the calculator as the final shape, but don't
+  build ahead for it either. If it grows, write down the new purpose first.
+- A target distance box (chance of reaching X metres) came up 25 Dec 2026. Left out, cause it's for someone chasing
+  a number, which isn't this purpose. It could come back if the purpose changes.
+
 ## How to work on this
 
 [General working rules live in `~/.claude/CLAUDE.md` and the AI Behaviour Augments
@@ -92,7 +100,8 @@ I picked the worldwide finder over Singapore or Malaysia lines, 18 Dec 2026.]
   - In metres: from mean·N − z·s to mean·N + z·s. The low end can't go below N × the smallest space (1m), so
     clamp it there.
 - **Highest multiplier that keeps me within ±e** (e = 0.10 for 10%) at z: about N × (e · mean / (z · sd))².
-  Show this as a plain number. But pick the actual answer by running the plan for each multiplier in my list,
+  The page doesn't show this number. [It did, as "the limit would be about x9.09". Dropped 25 Dec 2026, cause nobody
+  can pick x9.09.] Pick the actual answer by running the plan for each multiplier in my list,
   and taking the highest one whose ± % stays within ±e.
 - **The two luck cards simulate real spins instead** (plans under 300 presses). [18 Dec 2026.] The normal curve is
   symmetric, so it always says half land below the average. Real spins are skewed: most land on 2-5m and rare 20m
@@ -108,6 +117,10 @@ I picked the worldwide finder over Singapore or Malaysia lines, 18 Dec 2026.]
 **Inputs.** Remember all of them between visits with `localStorage`.
 
 - **Rafts I have**: a whole number.
+- **Distance I've already travelled**: metres, optional. [25 Dec 2026, my ask.] A line under it estimates the rafts
+  already used (distance / `mean`, so 5,000m is about 773 rafts). "What to do" gets one more step with the total:
+  this distance plus the average, and plus each end of the range. Blank or 0 hides both. It doesn't change the pick
+  or any other card.
 - **Multipliers the game has**: a short list, filled in with the game's list above. I can edit it if an event
   changes it.
 - **How close to the average**: ± %, default 10. The label shows the average once rafts are in ("How close to the 11,976m
@@ -123,6 +136,9 @@ I picked the worldwide finder over Singapore or Malaysia lines, 18 Dec 2026.]
 | Dead certain | 999 times out of 1,000 (99.9%) | 3.2905 |
 
 Default: Pretty sure.
+
+"How close" and "How sure" are folded into one Settings line ("±10%, Pretty sure"), closed on every visit. [25 Dec
+2026, my pick from the Impeccable review, so "What to do" shows without scrolling.] A mistake in "How close" opens it.
 
 **Outputs**, updating as I type:
 
@@ -142,7 +158,8 @@ Default: Pretty sure.
    exact chance it gets the tag instead. Amounts under the average are red. Ends with "You can't get less than
    1,852m: that's 1m from every spin." [Tried and dropped: a range per row ("1,852m to 5,495m"), and a lead box
    ("Most of the time you'll get less than the average… 10,610m"). Not what I meant: the rows themselves had to say it.]
-5. **Chances on the wheel.** At the bottom, under the multipliers box, read-only, straight from the odds table.
+5. **Chances on the wheel.** At the bottom, under the multipliers box, read-only, straight from the odds table. Both
+   sit in one folded card, "Multipliers and wheel chances". [Folded 25 Dec 2026.] A bad multiplier opens it.
 6. **Table.** One row per multiplier in my list. Columns: presses, leftover plan, then the ± % and metre range at
    the sure level I picked. Highlight the recommended row. If I have fewer rafts than a multiplier, show
    "not enough rafts" in that row.
@@ -155,6 +172,7 @@ Default: Pretty sure.
    - Then one line per multiplier, grouped under "Steady enough: within ±10%" and "Too swingy: over ±10%", each
      line a badge, the range and the ± %. [Was one long sentence per multiplier. I found eleven of those messy, so
      18 Dec 2026 it changed to this. The separate "At x1, ..." sentence went too, cause the x1 line says it.]
+     [Tried dropping this list 25 Dec 2026, cause the table above has the same ranges. I wanted it back the same day.]
    - If even x1 can't stay within ±e, say so plainly: "Even at x1 you can't be that sure of landing within ±10%.
      At x1 it's ±14.3%."
 
@@ -164,7 +182,8 @@ What playing it best means, from the maths: every multiplier gives the same aver
 there in fewer presses, with bigger swings. So the best play is the **highest multiplier my comfort with swings
 allows** (fewest presses, same average), and **using every raft**. Write it as steps I can follow:
 
-1. "Use x3. Press 333 times."
+1. "Use x3. Press 333 times." Under it, small: "Why x3? It's the fastest one that still lands within 10% of the
+   average, 9 times out of 10." [25 Dec 2026, so other people get why.] Left out when even x1 can't stay within ±e.
 2. "Then use up the rest: 1 press at x1." (Leave this line out if nothing's left over.)
 3. "That's about 6,467m on average. / 9 times out of 10 you'll land / between 5,961m and 6,972m." Three fixed lines,
    so changing the sure level doesn't move the numbers to a different row. [18 Dec 2026, my ask.]
